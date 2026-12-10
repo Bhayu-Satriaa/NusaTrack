@@ -49,3 +49,18 @@ pub async fn ensure_admin(pool: &PgPool) -> anyhow::Result<()> {
     }
     Ok(())
 }
+
+/// Ganti password user berdasarkan email. Dipakai subcommand `set-password`.
+pub async fn set_password(pool: &PgPool, email: &str, password: &str) -> anyhow::Result<()> {
+    let hash = crate::auth::handlers::hash_password(password)?;
+    let n = sqlx::query("UPDATE users SET password_hash = $1 WHERE email = $2")
+        .bind(&hash)
+        .bind(email.trim().to_lowercase())
+        .execute(pool)
+        .await?
+        .rows_affected();
+    if n == 0 {
+        anyhow::bail!("user dengan email {email} tidak ditemukan");
+    }
+    Ok(())
+}

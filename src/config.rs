@@ -7,6 +7,7 @@ pub struct Config {
     pub cookie_secure: bool,
     /// Folder lampiran, di luar webroot.
     pub upload_dir: String,
+    pub base_url: String,
 }
 
 impl Config {
@@ -19,6 +20,10 @@ impl Config {
                 .map(|v| v != "false")
                 .unwrap_or(true),
             upload_dir: std::env::var("UPLOAD_DIR").unwrap_or_else(|_| "./storage/uploads".into()),
+            base_url: std::env::var("BASE_URL")
+                .unwrap_or_else(|_| "http://127.0.0.1:8080".into())
+                .trim_end_matches('/')
+                .to_string(),
         })
     }
 }

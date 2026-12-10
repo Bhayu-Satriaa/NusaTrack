@@ -30,6 +30,29 @@ async fn main() -> anyhow::Result<()> {
     let cfg = config::Config::from_env()?;
     let pool = db::connect(&cfg.database_url).await?;
     db::migrate(&pool).await?;
+
+    // Subcommand ops: `nusatrack set-password <email>` lalu password dari stdin
+    if let Some(cmd) = std::env::args().nth(1) {
+        match cmd.as_str() {
+            "set-password" => {
+                let email = std::env::args()
+                    .nth(2)
+                    .ok_or_else(|| anyhow::anyhow!("pakai: nusatrack set-password <email>"))?;
+                let mut pw = String::new();
+                std::io::BufRead::read_line(&mut std::io::stdin().lock(), &mut pw)?;
+                db::set_password(&pool, &email, pw.trim()).await?;
+                println!("password {email} diperbarui");
+                return Ok(());
+            }
+            "hash" => {
+                let mut pw = String::new();
+                std::io::BufRead::read_line(&mut std::io::stdin().lock(), &mut pw)?;
+                println!("{}", auth::handlers::hash_password(pw.trim())?);
+                return Ok(());
+            }
+            _ => {}
+        }
+    }
     db::ensure_admin(&pool).await?;
 
     let session_store = PostgresStore::new(pool.clone());
@@ -41,6 +64,7 @@ async fn main() -> anyhow::Result<()> {
     let state = AppState {
         pool,
         upload_dir: cfg.upload_dir.clone(),
+        base_url: cfg.base_url.clone(),
     };
 
     let protected = Router::new()
@@ -57,6 +81,8 @@ async fn main() -> anyhow::Result<()> {
         )
         .route("/surat/baru", get(letters::new_form))
         .route("/surat/{id}", get(letters::detail))
+        .route("/surat/{id}/pdf", get(nusatrack::pdf::surat_pdf))
+        .route("/surat/{id}/pratinjau", get(nusatrack::pdf::pratinjau))
         .route("/surat/{id}/batal", post(letters::cancel))
         .route(
             "/surat/{id}/lampiran",

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>{{ nomor }}</title>
+<style>
+  @page { size: A4; margin: 20mm 22mm 18mm 22mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Times New Roman", Times, serif; font-size: 12pt; color: #000; }
+  .kop { width: 100%; display: block; margin-bottom: 14pt; }
+  h1 { font-size: 13pt; text-align: center; text-transform: uppercase; margin: 0 0 2pt; letter-spacing: .5px; }
+  .nomor { text-align: center; font-size: 12pt; margin: 0 0 18pt; }
+  .nomor span { border-bottom: 1px solid #000; padding: 0 6pt; }
+  table.meta { width: 100%; border-collapse: collapse; margin-bottom: 14pt; }
+  table.meta td { vertical-align: top; padding: 1.5pt 0; font-size: 12pt; }
+  table.meta td.label { width: 34%; }
+  table.meta td.sep { width: 2%; }
+  .isi { text-align: justify; line-height: 1.5; min-height: 60pt; }
+  .isi p { margin: 0 0 8pt; }
+  .ttd { margin-top: 26pt; width: 40%; margin-left: auto; text-align: center; }
+  .ttd .kota { font-size: 12pt; }
+  .ttd .ruang { height: 62pt; }
+  .ttd .nama { font-weight: bold; text-decoration: underline; }
+  .ttd .jabatan { font-size: 11pt; }
+  .kaki { position: fixed; bottom: 0; left: 0; right: 0; font-size: 8pt; color: #555;
+          border-top: .5pt solid #ccc; padding-top: 3pt; }
+</style>
+</head>
+<body>
+  <img class="kop" src="{{ kop_src }}" alt="kop">
+
+  <h1>{{ judul }}</h1>
+  <p class="nomor">Nomor: <span>{{ nomor }}</span></p>
+
+  <table class="meta">
+    <tr><td class="label">Kepada</td><td class="sep">:</td><td>{{ tujuan }}</td></tr>
+    {% if !mitra.is_empty() %}<tr><td class="label">Mitra</td><td class="sep">:</td><td>{{ mitra }}</td></tr>{% endif %}
+    <tr><td class="label">Tanggal</td><td class="sep">:</td><td>{{ tanggal }}</td></tr>
+    {% if !ref_no.is_empty() %}<tr><td class="label">No. Referensi</td><td class="sep">:</td><td>{{ ref_no }}</td></tr>{% endif %}
+  </table>
+
+  <div class="isi">
+    {% for p in paragraf %}<p>{{ p }}</p>{% endfor %}
+  </div>
+
+  <div class="ttd">
+    <div class="kota">{{ kota }}, {{ tanggal_panjang }}</div>
+    <div class="ruang"></div>
+    <div class="nama">{{ penandatangan }}</div>
+    <div class="jabatan">{{ jabatan }}</div>
+  </div>
+
+  <div class="kaki">{{ nama_pt }} · {{ alamat }} · {{ telepon }} · {{ website }}</div>
+</body>
+</html>
