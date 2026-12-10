@@ -16,3 +16,36 @@ pub async fn migrate(pool: &PgPool) -> anyhow::Result<()> {
     tracing::info!("migrasi selesai");
     Ok(())
 }
+
+/// Buat akun admin pertama kalau tabel users masih kosong.
+/// Password dari env ADMIN_PASSWORD; kalau kosong, dibuat acak dan dicetak SEKALI di log.
+pub async fn ensure_admin(pool: &PgPool) -> anyhow::Result<()> {
+    let ada: i64 = sqlx::query_scalar("SELECT count(*) FROM users")
+        .fetch_one(pool)
+        .await?;
+    if ada > 0 {
+        return Ok(());
+    }
+
+    let email = std::env::var("ADMIN_EMAIL")
+        .unwrap_or_else(|_| "admin@mahakamindonusa.co.id".to_string())
+        .to_lowercase();
+    let (password, dibuat) = match std::env::var("ADMIN_PASSWORD") {
+        Ok(p) if p.len() >= 10 => (p, false),
+        _ => (crate::auth::new_token()[..16].to_string(), true),
+    };
+
+    let hash = crate::auth::handlers::hash_password(&password)?;
+    sqlx::query("INSERT INTO users (email, password_hash, nama) VALUES ($1, $2, $3)")
+        .bind(&email)
+        .bind(&hash)
+        .bind("Administrator")
+        .execute(pool)
+        .await?;
+
+    tracing::warn!(%email, "akun admin dibuat");
+    if dibuat {
+        tracing::warn!("PASSWORD ADMIN (catat, ganti setelah login): {password}");
+    }
+    Ok(())
+}

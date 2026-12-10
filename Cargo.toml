@@ -15,7 +15,13 @@ sqlx = { version = "0.8", default-features = false, features = [
     "migrate",
     "macros",
 ] }
-tower-http = { version = "0.6", features = ["trace", "compression-gzip"] }
+tower-http = { version = "0.6", features = ["trace", "compression-gzip", "fs"] }
+tower-sessions = "0.15"
+tower-sessions-sqlx-store = { version = "0.15.1", features = ["postgres"] }
+askama = "0.12"
+argon2 = "0.5"
+rand = "0.8"
+time = "0.3"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 serde = { version = "1", features = ["derive"] }

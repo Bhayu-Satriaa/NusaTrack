@@ -1,5 +1,7 @@
 mod health;
 
+pub mod dashboard;
+
 use crate::AppState;
 use axum::{routing::get, Router};
 
