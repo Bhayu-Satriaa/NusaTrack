@@ -132,8 +132,18 @@ async fn html_surat(st: &AppState, id: i64) -> Result<String> {
             .collect()
     };
 
-    // URL absolut: Chromium membaca HTML dari file://, jadi path relatif tidak akan ketemu
-    let kop_src = format!("{}/static/kop/kop-invoice.png", st.asset_base);
+    // Dua cara memuat kop, tergantung Chromium-nya:
+    // - Chromium Linux (produksi, satu container dengan app) -> file:// langsung
+    // - Chromium Windows (dev di WSL) -> http:// internal, karena Chrome Windows
+    //   tidak bisa membaca path /home/... milik WSL
+    let kop_path = std::fs::canonicalize("static/kop/kop-invoice.png")
+        .unwrap_or_else(|_| PathBuf::from("static/kop/kop-invoice.png"));
+    let chrome = std::env::var("CHROME_BIN").unwrap_or_else(|_| "chromium".into());
+    let kop_src = if chrome.to_lowercase().ends_with(".exe") {
+        format!("{}/static/kop/kop-invoice.png", st.asset_base)
+    } else {
+        url_file(&kop_path)
+    };
 
     let hari = r.tanggal.format("%d").to_string();
     let bulan = bulan_panjang(r.tanggal.format("%m").to_string().parse().unwrap_or(1));
@@ -221,6 +231,20 @@ pub async fn render_html_ke_pdf(html: &str) -> Result<Vec<u8>> {
     let _ = tokio::fs::remove_file(&html_path).await;
     let _ = tokio::fs::remove_file(&pdf_path).await;
 
+    // Jangan diam-diam menghasilkan PDF tanpa kop: Chromium menulis ERR_FILE_NOT_FOUND
+    // ke stderr kalau aset gagal dimuat (mis. PDF_ASSET_BASE salah).
+    let err = String::from_utf8_lossy(&hasil.stderr);
+    if err.contains("ERR_FILE_NOT_FOUND")
+        || err.contains("ERR_CONNECTION")
+        || err.contains("ERR_NAME_NOT_RESOLVED")
+        || err.contains("ERR_EMPTY_RESPONSE")
+    {
+        bail!(
+            "aset surat gagal dimuat Chromium (cek PDF_ASSET_BASE): {}",
+            err.chars().take(200).collect::<String>()
+        );
+    }
+
     if !hasil.status.success() {
         bail!(
             "Chromium keluar dengan kode {:?}: {}",
@@ -244,6 +268,17 @@ pub async fn render_html_ke_pdf(html: &str) -> Result<Vec<u8>> {
         bail!("hasil Chromium bukan PDF");
     }
     Ok(pdf)
+}
+
+/// URL file:// yang benar untuk Chromium (Windows: file:///C:/..., Linux: file:///path).
+fn url_file(p: &std::path::Path) -> String {
+    let chrome = std::env::var("CHROME_BIN").unwrap_or_else(|_| "chromium".into());
+    let win = chrome.to_lowercase().ends_with(".exe");
+    if win {
+        format!("file:///{}", jalur_chrome(p, true).replace('\\', "/"))
+    } else {
+        format!("file://{}", p.to_string_lossy())
+    }
 }
 
 /// Chromium Windows butuh path gaya Windows (`C:\...`), Chromium Linux cukup apa adanya.
