@@ -1,0 +1,18 @@
+{$DOMAIN} {
+	encode gzip zstd
+
+	# batas ukuran unggahan: 10 MB + overhead multipart
+	request_body {
+		max_size 12MB
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "same-origin"
+		-Server
+	}
+
+	reverse_proxy app:8080
+}
