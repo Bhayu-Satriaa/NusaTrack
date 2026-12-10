@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Ambil Nomor{% endblock %}
+{% block content %}
+<h1 class="mb-1 text-xl font-semibold">Ambil Nomor Surat</h1>
+<p class="mb-6 text-sm text-slate-500">Nomor langsung terbit setelah disimpan.</p>
+
+{% if let Some(e) = error %}
+<div class="mb-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 ring-1 ring-red-200">{{ e }}</div>
+{% endif %}
+
+<form method="post" action="/surat" class="max-w-2xl space-y-4 rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div>
+      <label class="mb-1 block text-sm font-medium">Jenis surat</label>
+      <select name="category_id" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+        <option value="">— pilih —</option>
+        {% for k in kategori %}
+        <option value="{{ k.id }}">{{ k.kode }} — {{ k.nama }}{% if k.per_partner %} (per mitra){% endif %}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="mb-1 block text-sm font-medium">Mitra <span class="text-xs font-normal text-slate-400">(wajib untuk jenis per mitra)</span></label>
+      <select name="partner_id" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+        <option value="">— tanpa mitra —</option>
+        {% for m in mitra %}
+        <option value="{{ m.id }}">{{ m.kode }} — {{ m.nama }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+
+  <div>
+    <label class="mb-1 block text-sm font-medium">Tanggal surat</label>
+    <input name="tanggal_surat" type="date" value="{{ hari_ini }}" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+    <p class="mt-1 text-xs text-slate-400">Bulan dan tahun di nomor diambil dari tanggal ini.</p>
+  </div>
+
+  <div>
+    <label class="mb-1 block text-sm font-medium">Tujuan / klien</label>
+    <input name="tujuan" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+  </div>
+
+  <div>
+    <label class="mb-1 block text-sm font-medium">Keterangan <span class="text-xs font-normal text-slate-400">(opsional)</span></label>
+    <textarea name="keterangan" rows="2" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></textarea>
+  </div>
+
+  <div>
+    <label class="mb-1 block text-sm font-medium">Nomor referensi mitra <span class="text-xs font-normal text-slate-400">(opsional)</span></label>
+    <input name="ref_no" placeholder="mis. 083/MDG-MKM/IX/2024" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+  </div>
+
+  <div class="flex items-center gap-3 pt-2">
+    <button class="rounded-lg bg-mahakam-navy px-4 py-2 text-sm font-semibold text-white hover:bg-slate-900">Terbitkan nomor</button>
+    <a href="/surat" class="text-sm text-slate-500 hover:text-mahakam-navy">Batal</a>
+  </div>
+</form>
+{% endblock %}

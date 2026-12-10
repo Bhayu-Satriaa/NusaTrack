@@ -15,6 +15,12 @@ pub struct Password<'a> {
     pub sukses: bool,
 }
 
+pub struct Terakhir {
+    pub nama: String,
+    pub tahun: i16,
+    pub nomor: String,
+}
+
 #[derive(Template)]
 #[template(path = "dashboard.html")]
 pub struct Dashboard<'a> {
@@ -22,4 +28,5 @@ pub struct Dashboard<'a> {
     pub total_surat: i64,
     pub total_bulan_ini: i64,
     pub total_batal: i64,
+    pub terakhir: Vec<Terakhir>,
 }

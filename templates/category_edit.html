@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Ubah {{ k.kode }}{% endblock %}
+{% block content %}
+<a href="/jenis-surat" class="text-sm text-slate-500 hover:text-mahakam-navy">&larr; Jenis surat</a>
+<h1 class="mt-3 mb-6 text-xl font-semibold">Ubah jenis surat <span class="font-mono">{{ k.kode }}</span></h1>
+
+<form method="post" action="/jenis-surat/{{ k.id }}" class="max-w-2xl space-y-4 rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div>
+    <label class="mb-1 block text-sm font-medium">Nama</label>
+    <input name="nama" value="{{ k.nama }}" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+  </div>
+  <div>
+    <label class="mb-1 block text-sm font-medium">Pattern</label>
+    <input name="pattern" value="{{ k.pattern }}" required class="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm">
+    <p class="mt-1 text-xs text-slate-400">Token: {KODE} {KODE_PT} {KODE_MITRA} {SEQ} {ROM} {MM} {YYYY}</p>
+  </div>
+  <div>
+    <label class="mb-1 block text-sm font-medium">Jumlah digit nomor urut</label>
+    <input name="seq_pad" type="number" min="1" max="6" value="{{ k.seq_pad }}" class="w-32 rounded-lg border border-slate-300 px-3 py-2 text-sm">
+  </div>
+  <label class="flex items-center gap-2 text-sm">
+    <input type="checkbox" name="per_partner" {% if k.per_partner %}checked{% endif %} class="rounded border-slate-300">
+    Urutan terpisah per mitra
+  </label>
+  <label class="flex items-center gap-2 text-sm">
+    <input type="checkbox" name="aktif" {% if k.aktif %}checked{% endif %} class="rounded border-slate-300">
+    Aktif (muncul di form ambil nomor)
+  </label>
+  <div class="flex items-center gap-3 pt-2">
+    <button class="rounded-lg bg-mahakam-navy px-4 py-2 text-sm font-semibold text-white hover:bg-slate-900">Simpan</button>
+    <a href="/jenis-surat" class="text-sm text-slate-500 hover:text-mahakam-navy">Batal</a>
+  </div>
+  {% if k.terpakai > 0 %}
+  <p class="text-xs text-amber-600">Jenis ini sudah dipakai {{ k.terpakai }} surat. Mengubah pattern hanya mempengaruhi nomor baru.</p>
+  {% endif %}
+</form>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Jenis Surat{% endblock %}
+{% block content %}
+<h1 class="mb-1 text-xl font-semibold">Jenis Surat</h1>
+<p class="mb-6 text-sm text-slate-500">Pattern menentukan bentuk nomor. Token: <code class="font-mono text-xs">{KODE} {KODE_PT} {KODE_MITRA} {SEQ} {ROM} {MM} {YYYY}</code></p>
+
+{% if let Some(e) = error %}
+<div class="mb-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 ring-1 ring-red-200">{{ e }}</div>
+{% endif %}
+{% if let Some(o) = ok %}
+<div class="mb-4 rounded-lg bg-green-50 px-3 py-2 text-sm text-green-700 ring-1 ring-green-200">{{ o }}</div>
+{% endif %}
+
+<form method="post" action="/jenis-surat" class="mb-8 grid gap-3 rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:grid-cols-6">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div><label class="mb-1 block text-xs font-medium text-slate-500">Kode</label>
+    <input name="kode" required maxlength="10" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm uppercase"></div>
+  <div class="sm:col-span-2"><label class="mb-1 block text-xs font-medium text-slate-500">Nama</label>
+    <input name="nama" required class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm"></div>
+  <div class="sm:col-span-2"><label class="mb-1 block text-xs font-medium text-slate-500">Pattern</label>
+    <input name="pattern" required value="{KODE}/{KODE_PT}/{SEQ}/{ROM}/{YYYY}" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 font-mono text-xs"></div>
+  <div><label class="mb-1 block text-xs font-medium text-slate-500">Digit</label>
+    <input name="seq_pad" type="number" min="1" max="6" value="3" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm"></div>
+  <label class="flex items-center gap-2 text-sm sm:col-span-3">
+    <input type="checkbox" name="per_partner" class="rounded border-slate-300">
+    <span>Urutan terpisah per mitra (butuh token <code class="font-mono text-xs">{KODE_MITRA}</code>)</span>
+  </label>
+  <div class="sm:col-span-3 sm:text-right">
+    <button class="rounded-lg bg-mahakam-navy px-4 py-1.5 text-sm font-semibold text-white hover:bg-slate-900">Tambah</button>
+  </div>
+</form>
+
+<div class="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
+<table class="w-full text-sm">
+  <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+    <tr><th class="px-4 py-2">Kode</th><th class="px-4 py-2">Nama</th><th class="px-4 py-2">Pattern</th>
+        <th class="px-4 py-2">Digit</th><th class="px-4 py-2">Per mitra</th><th class="px-4 py-2">Surat</th>
+        <th class="px-4 py-2">Status</th><th class="px-4 py-2"></th></tr>
+  </thead>
+  <tbody class="divide-y divide-slate-100">
+    {% for k in daftar %}
+    <tr class="hover:bg-slate-50">
+      <td class="px-4 py-2 font-mono font-semibold">{{ k.kode }}</td>
+      <td class="px-4 py-2">{{ k.nama }}</td>
+      <td class="px-4 py-2 font-mono text-xs text-slate-500">{{ k.pattern }}</td>
+      <td class="px-4 py-2">{{ k.seq_pad }}</td>
+      <td class="px-4 py-2">{% if k.per_partner %}ya{% else %}-{% endif %}</td>
+      <td class="px-4 py-2">{{ k.terpakai }}</td>
+      <td class="px-4 py-2">
+        {% if k.aktif %}<span class="rounded bg-green-100 px-2 py-0.5 text-xs text-green-700">aktif</span>
+        {% else %}<span class="rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-500">nonaktif</span>{% endif %}
+      </td>
+      <td class="px-4 py-2 text-right"><a href="/jenis-surat/{{ k.id }}" class="text-mahakam-navy hover:underline">Ubah</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

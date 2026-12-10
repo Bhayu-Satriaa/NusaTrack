@@ -7,7 +7,7 @@ use axum::{
 };
 use nusatrack::{
     auth, config, db,
-    routes::{self, dashboard},
+    routes::{self, dashboard, letters, master},
     AppState,
 };
 use std::net::SocketAddr;
@@ -35,6 +35,7 @@ async fn main() -> anyhow::Result<()> {
     let session_store = PostgresStore::new(pool.clone());
     session_store.migrate().await?;
     let session_layer = SessionManagerLayer::new(session_store)
+        .with_secure(cfg.cookie_secure)
         .with_expiry(Expiry::OnInactivity(time::Duration::hours(12)));
 
     let state = AppState { pool };
@@ -45,6 +46,29 @@ async fn main() -> anyhow::Result<()> {
         .route(
             "/password",
             get(auth::handlers::password_form).post(auth::handlers::password_submit),
+        )
+        // surat
+        .route(
+            "/surat",
+            get(letters::list).post(letters::create),
+        )
+        .route("/surat/baru", get(letters::new_form))
+        .route("/surat/{id}", get(letters::detail))
+        .route("/surat/{id}/batal", post(letters::cancel))
+        // master
+        .route(
+            "/jenis-surat",
+            get(master::categories).post(master::category_create),
+        )
+        .route(
+            "/jenis-surat/{id}",
+            get(master::category_edit).post(master::category_update),
+        )
+        .route("/mitra", get(master::partners).post(master::partner_create))
+        .route("/mitra/{id}/toggle", post(master::partner_toggle))
+        .route(
+            "/pengaturan",
+            get(master::settings).post(master::settings_save),
         )
         .route_layer(middleware::from_fn(auth::require_login));
 

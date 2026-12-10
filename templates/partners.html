@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Mitra{% endblock %}
+{% block content %}
+<h1 class="mb-1 text-xl font-semibold">Mitra</h1>
+<p class="mb-6 text-sm text-slate-500">Kode mitra dipakai di nomor surat jenis SPP.</p>
+
+{% if let Some(e) = error %}
+<div class="mb-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 ring-1 ring-red-200">{{ e }}</div>
+{% endif %}
+
+<form method="post" action="/mitra" class="mb-8 flex flex-wrap items-end gap-3 rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div><label class="mb-1 block text-xs font-medium text-slate-500">Kode</label>
+    <input name="kode" required maxlength="10" class="w-24 rounded-lg border border-slate-300 px-2 py-1.5 text-sm uppercase"></div>
+  <div class="flex-1"><label class="mb-1 block text-xs font-medium text-slate-500">Nama mitra</label>
+    <input name="nama" required class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm"></div>
+  <button class="rounded-lg bg-mahakam-navy px-4 py-1.5 text-sm font-semibold text-white hover:bg-slate-900">Tambah</button>
+</form>
+
+<div class="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
+<table class="w-full text-sm">
+  <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+    <tr><th class="px-4 py-2">Kode</th><th class="px-4 py-2">Nama</th><th class="px-4 py-2">Surat</th><th class="px-4 py-2">Status</th><th class="px-4 py-2"></th></tr>
+  </thead>
+  <tbody class="divide-y divide-slate-100">
+    {% for m in daftar %}
+    <tr class="hover:bg-slate-50">
+      <td class="px-4 py-2 font-mono font-semibold">{{ m.kode }}</td>
+      <td class="px-4 py-2">{{ m.nama }}</td>
+      <td class="px-4 py-2">{{ m.terpakai }}</td>
+      <td class="px-4 py-2">
+        {% if m.aktif %}<span class="rounded bg-green-100 px-2 py-0.5 text-xs text-green-700">aktif</span>
+        {% else %}<span class="rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-500">nonaktif</span>{% endif %}
+      </td>
+      <td class="px-4 py-2 text-right">
+        <form method="post" action="/mitra/{{ m.id }}/toggle">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button class="text-slate-500 hover:text-mahakam-navy">{% if m.aktif %}Nonaktifkan{% else %}Aktifkan{% endif %}</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

@@ -1,7 +1,5 @@
 use axum::{http::StatusCode, response::IntoResponse, Json};
 
-pub type Result<T> = std::result::Result<T, AppError>;
-
 #[derive(Debug)]
 pub struct AppError(pub anyhow::Error);
 
