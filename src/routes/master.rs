@@ -39,6 +39,19 @@ pub struct Setelan {
     pub value: String,
 }
 
+/// Urutan + label yang enak dibaca di halaman pengaturan.
+const FIELD_SETELAN: &[(&str, &str)] = &[
+    ("nama_pt", "Nama perusahaan"),
+    ("kode_pt", "Kode perusahaan di nomor surat"),
+    ("tagline", "Tagline di bawah nama"),
+    ("alamat", "Alamat kantor"),
+    ("telepon", "Telepon"),
+    ("website", "Website"),
+    ("kota", "Kota penandatanganan"),
+    ("penandatangan", "Nama penandatangan"),
+    ("jabatan_ttd", "Jabatan penandatangan"),
+];
+
 #[derive(Template)]
 #[template(path = "categories.html")]
 pub struct CategoriesPage<'a> {
@@ -71,9 +84,24 @@ pub struct PartnersPage<'a> {
 pub struct SettingsPage<'a> {
     pub nama: &'a str,
     pub csrf: &'a str,
-    pub setelan: Vec<Setelan>,
+    pub nama_pt: String,
+    pub kode_pt: String,
+    pub tagline: String,
+    pub alamat: String,
+    pub telepon: String,
+    pub website: String,
+    pub kota: String,
+    pub penandatangan: String,
+    pub jabatan_ttd: String,
     pub reuse_policy: &'a str,
     pub ok: bool,
+}
+
+fn ambil_setelan(rows: &[Setelan], k: &str) -> String {
+    rows.iter()
+        .find(|r| r.key == k)
+        .map(|r| r.value.clone())
+        .unwrap_or_default()
 }
 
 async fn user_nama(st: &AppState, session: &Session) -> String {
@@ -352,53 +380,52 @@ pub async fn settings(State(st): State<AppState>, session: Session) -> Response 
     render(SettingsPage {
         nama: &nama,
         csrf: &csrf,
-        setelan,
+        nama_pt: ambil_setelan(&setelan, "nama_pt"),
+        kode_pt: ambil_setelan(&setelan, "kode_pt"),
+        tagline: ambil_setelan(&setelan, "tagline"),
+        alamat: ambil_setelan(&setelan, "alamat"),
+        telepon: ambil_setelan(&setelan, "telepon"),
+        website: ambil_setelan(&setelan, "website"),
+        kota: ambil_setelan(&setelan, "kota"),
+        penandatangan: ambil_setelan(&setelan, "penandatangan"),
+        jabatan_ttd: ambil_setelan(&setelan, "jabatan_ttd"),
         reuse_policy: &reuse_policy,
         ok: false,
     })
 }
 
-#[derive(Deserialize)]
-pub struct SetelanForm {
-    nama_pt: String,
-    kode_pt: String,
-    tagline: String,
-    alamat: String,
-    telepon: String,
-    website: String,
-    reuse_policy: String,
-    csrf: String,
-}
+pub type SetelanForm = std::collections::HashMap<String, String>;
 
 pub async fn settings_save(
     State(st): State<AppState>,
     session: Session,
     Form(f): Form<SetelanForm>,
 ) -> Response {
-    if csrf_valid(&session, &f.csrf).await {
-        let policy = if f.reuse_policy == "always" {
-            "always"
-        } else {
-            "draft_only"
-        };
-        let pasangan = [
-            ("nama_pt", f.nama_pt.as_str()),
-            ("kode_pt", f.kode_pt.as_str()),
-            ("tagline", f.tagline.as_str()),
-            ("alamat", f.alamat.as_str()),
-            ("telepon", f.telepon.as_str()),
-            ("website", f.website.as_str()),
-            ("reuse_policy", policy),
-        ];
-        for (k, v) in pasangan {
-            let _ = sqlx::query(
-                "INSERT INTO settings (key, value) VALUES ($1, $2)
-                 ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value",
-            )
-            .bind(k)
-            .bind(v.trim())
-            .execute(&st.pool)
-            .await;
+    let csrf = f.get("csrf").cloned().unwrap_or_default();
+    let mut tersimpan = false;
+    if csrf_valid(&session, &csrf).await {
+        // hanya kunci yang dikenal yang boleh ditulis
+        let mut kunci: Vec<&str> = FIELD_SETELAN.iter().map(|(k, _)| *k).collect();
+        kunci.push("reuse_policy");
+
+        for k in kunci {
+            if let Some(v) = f.get(k) {
+                let v = if k == "reuse_policy" && v != "always" {
+                    "draft_only"
+                } else {
+                    v.trim()
+                };
+                let _ = sqlx::query(
+                    "INSERT INTO settings (key, value) VALUES ($1, $2)
+                     ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value",
+                )
+                .bind(k)
+                .bind(v)
+                .execute(&st.pool)
+                .await
+                .map(|_| tersimpan = true)
+                .ok();
+            }
         }
     }
 
@@ -417,8 +444,16 @@ pub async fn settings_save(
     render(SettingsPage {
         nama: &nama,
         csrf: &csrf,
-        setelan,
+        nama_pt: ambil_setelan(&setelan, "nama_pt"),
+        kode_pt: ambil_setelan(&setelan, "kode_pt"),
+        tagline: ambil_setelan(&setelan, "tagline"),
+        alamat: ambil_setelan(&setelan, "alamat"),
+        telepon: ambil_setelan(&setelan, "telepon"),
+        website: ambil_setelan(&setelan, "website"),
+        kota: ambil_setelan(&setelan, "kota"),
+        penandatangan: ambil_setelan(&setelan, "penandatangan"),
+        jabatan_ttd: ambil_setelan(&setelan, "jabatan_ttd"),
         reuse_policy: &reuse_policy,
-        ok: true,
+        ok: tersimpan,
     })
 }
