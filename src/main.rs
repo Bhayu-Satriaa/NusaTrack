@@ -7,7 +7,7 @@ use axum::{
 };
 use nusatrack::{
     auth, config, db,
-    routes::{self, dashboard, letters, master},
+    routes::{self, letters, master, reports},
     AppState,
 };
 use std::net::SocketAddr;
@@ -68,7 +68,7 @@ async fn main() -> anyhow::Result<()> {
     };
 
     let protected = Router::new()
-        .route("/", get(dashboard::dashboard))
+        .route("/", get(reports::dashboard))
         .route("/logout", post(auth::handlers::logout))
         .route(
             "/password",
@@ -107,6 +107,8 @@ async fn main() -> anyhow::Result<()> {
         )
         .route("/mitra", get(master::partners).post(master::partner_create))
         .route("/mitra/{id}/toggle", post(master::partner_toggle))
+        .route("/log", get(reports::log_page))
+        .route("/surat/export", get(reports::export_csv))
         .route(
             "/pengaturan",
             get(master::settings).post(master::settings_save),

@@ -1,11 +1,20 @@
 {% extends "base.html" %}
 {% block title %}Dashboard{% endblock %}
 {% block content %}
-<h1 class="mb-6 text-xl font-semibold">Ringkasan</h1>
+<div class="mb-6 flex flex-wrap items-end justify-between gap-3">
+  <div>
+    <h1 class="text-xl font-semibold">Ringkasan {{ tahun }}</h1>
+    <p class="text-sm text-slate-500">Surat terbit, per bulan, dan per jenis.</p>
+  </div>
+  <div class="flex gap-2">
+    <a href="/surat/baru" class="rounded-lg bg-mahakam-navy px-4 py-2 text-sm font-semibold text-white hover:bg-slate-900">Ambil nomor</a>
+    <a href="/surat/export" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-slate-50">Export CSV</a>
+  </div>
+</div>
 
 <div class="grid gap-4 sm:grid-cols-3">
   <div class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-    <div class="text-xs uppercase tracking-wide text-slate-400">Total surat</div>
+    <div class="text-xs uppercase tracking-wide text-slate-400">Total surat aktif</div>
     <div class="mt-1 text-3xl font-bold text-mahakam-navy">{{ total_surat }}</div>
   </div>
   <div class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
@@ -18,14 +27,46 @@
   </div>
 </div>
 
-<div class="mt-8 rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
-  <h2 class="mb-3 text-sm font-semibold text-slate-700">Nomor terakhir per jenis surat</h2>
+<div class="mt-6 grid gap-6 lg:grid-cols-2">
+  <div class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+    <h2 class="mb-4 text-sm font-semibold text-slate-700">Surat per bulan</h2>
+    <div class="space-y-2">
+      {% for b in per_bulan %}
+      <div class="flex items-center gap-3 text-sm">
+        <span class="w-9 shrink-0 text-xs uppercase text-slate-400">{{ b.label }}</span>
+        <div class="h-4 flex-1 rounded bg-slate-100">
+          <div class="h-4 rounded bg-mahakam-navy" style="width: {{ b.persen }}%"></div>
+        </div>
+        <span class="w-8 shrink-0 text-right tabular-nums">{{ b.jumlah }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+    <h2 class="mb-4 text-sm font-semibold text-slate-700">Surat per jenis</h2>
+    <div class="space-y-2">
+      {% for k in per_jenis %}
+      <div class="flex items-center gap-3 text-sm">
+        <span class="w-9 shrink-0 font-mono text-xs text-slate-500">{{ k.label }}</span>
+        <div class="h-4 flex-1 rounded bg-slate-100">
+          <div class="h-4 rounded bg-mahakam-cyan" style="width: {{ k.persen }}%"></div>
+        </div>
+        <span class="w-8 shrink-0 text-right tabular-nums">{{ k.jumlah }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="mt-6 rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+  <h2 class="mb-3 text-sm font-semibold text-slate-700">Nomor terakhir terbit</h2>
   {% if terakhir.is_empty() %}
   <p class="text-sm text-slate-400">Belum ada nomor terbit.</p>
   {% else %}
   <table class="w-full text-sm">
     <thead class="text-left text-xs uppercase tracking-wide text-slate-400">
-      <tr><th class="pb-2">Jenis</th><th class="pb-2">Tahun</th><th class="pb-2">Nomor terakhir</th></tr>
+      <tr><th class="pb-2">Jenis</th><th class="pb-2">Tahun</th><th class="pb-2">Nomor</th></tr>
     </thead>
     <tbody class="divide-y divide-slate-100">
       {% for t in terakhir %}
