@@ -19,7 +19,7 @@
     <input type="file" name="file" accept=".csv,text/csv" required
            class="w-full text-sm file:mr-3 file:cursor-pointer file:rounded-md file:border file:border-ink-300 file:bg-white file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-ink-700 hover:file:bg-ink-50">
   </div>
-  <button class="rounded-md bg-brand px-4 py-1.5 text-sm font-semibold text-white hover:bg-ink-900">
+  <button class="btn-primary">
     Unggah &amp; periksa
   </button>
 </form>
@@ -38,7 +38,7 @@
       {% if jumlah_ok > 0 %}
       <form method="post" action="/impor/{{ b }}">
         <input type="hidden" name="csrf" value="{{ csrf }}">
-        <button class="rounded-md bg-brand px-4 py-1.5 text-sm font-semibold text-white hover:bg-ink-900">
+        <button class="btn-primary">
           Impor {{ jumlah_ok }} surat
         </button>
       </form>
