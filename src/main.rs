@@ -38,7 +38,10 @@ async fn main() -> anyhow::Result<()> {
         .with_secure(cfg.cookie_secure)
         .with_expiry(Expiry::OnInactivity(time::Duration::hours(12)));
 
-    let state = AppState { pool };
+    let state = AppState {
+        pool,
+        upload_dir: cfg.upload_dir.clone(),
+    };
 
     let protected = Router::new()
         .route("/", get(dashboard::dashboard))
@@ -55,6 +58,18 @@ async fn main() -> anyhow::Result<()> {
         .route("/surat/baru", get(letters::new_form))
         .route("/surat/{id}", get(letters::detail))
         .route("/surat/{id}/batal", post(letters::cancel))
+        .route(
+            "/surat/{id}/lampiran",
+            post(routes::attachments::upload),
+        )
+        .route(
+            "/surat/{id}/lampiran/{aid}",
+            get(routes::attachments::unduh),
+        )
+        .route(
+            "/surat/{id}/lampiran/{aid}/hapus",
+            post(routes::attachments::hapus),
+        )
         // master
         .route(
             "/jenis-surat",

@@ -5,6 +5,8 @@ pub struct Config {
     pub bind: String,
     /// true di produksi (HTTPS). false saat dev di http://localhost.
     pub cookie_secure: bool,
+    /// Folder lampiran, di luar webroot.
+    pub upload_dir: String,
 }
 
 impl Config {
@@ -16,6 +18,7 @@ impl Config {
             cookie_secure: std::env::var("COOKIE_SECURE")
                 .map(|v| v != "false")
                 .unwrap_or(true),
+            upload_dir: std::env::var("UPLOAD_DIR").unwrap_or_else(|_| "./storage/uploads".into()),
         })
     }
 }

@@ -5,7 +5,7 @@ edition = "2021"
 rust-version = "1.80"
 
 [dependencies]
-axum = "0.8"
+axum = { version = "0.8", features = ["multipart"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal"] }
 sqlx = { version = "0.8", default-features = false, features = [
     "runtime-tokio",
@@ -29,6 +29,8 @@ serde_json = "1"
 dotenvy = "0.15"
 anyhow = "1"
 chrono = { version = "0.4", features = ["serde"] }
+infer = "0.19"
+sha2 = "0.10"
 [dev-dependencies]
 sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "tls-rustls", "postgres", "chrono", "migrate", "macros"] }
 dotenvy = "0.15"

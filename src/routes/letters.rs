@@ -77,6 +77,14 @@ pub struct LetterDetailPage<'a> {
     pub s: Surat,
     pub reuse_policy: &'a str,
     pub error: Option<String>,
+    pub lampiran: Vec<LampiranView>,
+}
+
+pub struct LampiranView {
+    pub id: i64,
+    pub nama: String,
+    pub ukuran: String,
+    pub mime: String,
 }
 
 async fn user_nama(st: &AppState, session: &Session) -> String {
@@ -345,18 +353,39 @@ pub async fn detail(
         .flatten()
         .unwrap_or_else(|| "draft_only".into());
 
+    let lampiran: Vec<LampiranView> =
+        sqlx::query_as::<_, (i64, String, i64, String)>(
+            "SELECT id, original_name, size, mime FROM attachments
+             WHERE letter_id = $1 ORDER BY id",
+        )
+        .bind(id)
+        .fetch_all(&st.pool)
+        .await
+        .unwrap_or_default()
+        .into_iter()
+        .map(|(id, nama, size, mime)| LampiranView {
+            id,
+            nama,
+            ukuran: super::attachments::ukuran_manusia(size),
+            mime,
+        })
+        .collect();
+
     match s {
         Some(s) => render(LetterDetailPage {
             nama: &nama,
             csrf: &csrf,
             s,
             reuse_policy: &policy,
+            lampiran,
             error: if dq.err == "nomor_hangus" {
                 Some(
                     "Surat ini sudah terkirim, jadi nomornya hangus dan tidak bisa dipakai ulang. \
                      Ubah kebijakan di Pengaturan kalau memang ingin dipakai ulang."
                         .to_string(),
                 )
+            } else if !dq.err.is_empty() {
+                Some(dq.err.clone())
             } else {
                 None
             },

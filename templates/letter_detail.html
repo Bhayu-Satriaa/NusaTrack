@@ -28,6 +28,38 @@
   <div><dt class="text-xs uppercase tracking-wide text-slate-400">Dibuat oleh</dt><dd class="mt-1 text-sm">{{ s.created_by }}</dd></div>
 </dl>
 
+
+<h2 class="mt-8 mb-3 text-sm font-semibold text-slate-700">Lampiran</h2>
+<div class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+  {% if lampiran.is_empty() %}
+  <p class="mb-4 text-sm text-slate-400">Belum ada lampiran.</p>
+  {% else %}
+  <ul class="mb-4 divide-y divide-slate-100">
+    {% for l in lampiran %}
+    <li class="flex items-center justify-between gap-3 py-2 text-sm">
+      <div class="min-w-0">
+        <a href="/surat/{{ s.id }}/lampiran/{{ l.id }}" class="block truncate font-medium text-mahakam-navy hover:underline">{{ l.nama }}</a>
+        <span class="text-xs text-slate-400">{{ l.ukuran }} · {{ l.mime }}</span>
+      </div>
+      <form method="post" action="/surat/{{ s.id }}/lampiran/{{ l.id }}/hapus"
+            onsubmit="return confirm('Hapus lampiran ini?')">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button class="text-xs text-slate-400 hover:text-red-600">Hapus</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  <form method="post" action="/surat/{{ s.id }}/lampiran" enctype="multipart/form-data" class="flex flex-wrap items-center gap-3">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="file" name="file" required accept=".pdf,.jpg,.jpeg,.png,.docx"
+           class="text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-1.5 file:text-sm">
+    <button class="rounded-lg bg-mahakam-navy px-4 py-1.5 text-sm font-semibold text-white hover:bg-slate-900">Unggah</button>
+    <span class="text-xs text-slate-400">PDF, JPG, PNG, DOCX · maks 10 MB</span>
+  </form>
+</div>
+
 {% if s.status != "batal" %}
 <form method="post" action="/surat/{{ s.id }}/batal" class="mt-6 rounded-xl border border-red-200 bg-red-50 p-4"
       onsubmit="return confirm('Batalkan surat ini? Nomornya akan bebas dipakai lagi.')">

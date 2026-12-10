@@ -1,5 +1,6 @@
 mod health;
 
+pub mod attachments;
 pub mod dashboard;
 pub mod letters;
 pub mod master;
