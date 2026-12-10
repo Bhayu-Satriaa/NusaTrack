@@ -1,29 +1,20 @@
-//! Sistem Penomoran Surat — PT Mahakam Indonusa.
-//! Internal tool. Rust backend penuh: axum + sqlx + PostgreSQL.
-
-mod auth;
-mod config;
-mod db;
-mod error;
-mod routes;
-mod templates;
+//! Entry point. Logika ada di library (`src/lib.rs`) supaya bisa dites integrasi.
 
 use axum::{
     middleware,
     routing::{get, post},
     Router,
 };
-use sqlx::PgPool;
+use nusatrack::{
+    auth, config, db,
+    routes::{self, dashboard},
+    AppState,
+};
 use std::net::SocketAddr;
 use tower_http::{compression::CompressionLayer, services::ServeDir, trace::TraceLayer};
 use tower_sessions::{Expiry, SessionManagerLayer};
 use tower_sessions_sqlx_store::PostgresStore;
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
-
-#[derive(Clone)]
-pub struct AppState {
-    pub pool: PgPool,
-}
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
@@ -49,7 +40,7 @@ async fn main() -> anyhow::Result<()> {
     let state = AppState { pool };
 
     let protected = Router::new()
-        .route("/", get(routes::dashboard::dashboard))
+        .route("/", get(dashboard::dashboard))
         .route("/logout", post(auth::handlers::logout))
         .route(
             "/password",
