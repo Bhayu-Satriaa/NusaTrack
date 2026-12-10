@@ -1,88 +1,125 @@
 {% extends "base.html" %}
 {% block title %}{{ s.nomor }}{% endblock %}
 {% block content %}
-<a href="/surat" class="text-sm text-slate-500 hover:text-mahakam-navy">&larr; Daftar surat</a>
 
-<div class="mt-3 mb-6 flex flex-wrap items-start justify-between gap-4">
+<a href="/surat" class="btn-link">← Surat terbit</a>
+
+<div class="mt-4 mb-6 flex flex-wrap items-start justify-between gap-4">
   <div>
-    <h1 class="font-mono text-2xl font-bold text-mahakam-navy">{{ s.nomor }}</h1>
-    <p class="text-sm text-slate-500">{{ s.kategori }}</p>
+    <div class="mono text-2xl font-semibold tracking-tight text-ink-900">{{ s.nomor }}</div>
+    <div class="mt-1 flex items-center gap-2 text-sm text-ink-500">
+      <span>{{ s.kategori }}</span>
+      <span class="text-ink-300">·</span>
+      <span>{{ s.tanggal_surat }}</span>
+      <span class="text-ink-300">·</span>
+      {% if s.status == "draft" %}<span class="badge-draft">draft</span>
+      {% else if s.status == "terkirim" %}<span class="badge-kirim">terkirim</span>
+      {% else %}<span class="badge-batal">batal</span>{% endif %}
+    </div>
   </div>
-  <div class="flex items-center gap-3">
-    <a href="/surat/{{ s.id }}/pdf" target="_blank"
-       class="rounded-lg bg-mahakam-navy px-4 py-1.5 text-sm font-semibold text-white hover:bg-slate-900">Cetak PDF</a>
-    <a href="/surat/{{ s.id }}/pratinjau" target="_blank"
-       class="rounded-lg border border-slate-300 px-4 py-1.5 text-sm font-medium hover:bg-slate-50">Pratinjau</a>
-    {% if s.status == "draft" %}<span class="rounded bg-slate-100 px-3 py-1 text-sm text-slate-600">draft</span>
-    {% else if s.status == "terkirim" %}<span class="rounded bg-green-100 px-3 py-1 text-sm text-green-700">terkirim</span>
-    {% else %}<span class="rounded bg-red-100 px-3 py-1 text-sm text-red-700">batal</span>{% endif %}
+  <div class="flex gap-2">
+    <a href="/surat/{{ s.id }}/pdf" target="_blank" class="btn-primary">Cetak PDF</a>
+    <a href="/surat/{{ s.id }}/pratinjau" target="_blank" class="btn-quiet">Pratinjau</a>
   </div>
 </div>
 
 {% if let Some(e) = error %}
-<div class="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800 ring-1 ring-amber-200">{{ e }}</div>
+<div class="mb-4 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">{{ e }}</div>
 {% endif %}
 
-<dl class="grid gap-4 rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:grid-cols-2">
-  <div><dt class="text-xs uppercase tracking-wide text-slate-400">Tanggal surat</dt><dd class="mt-1 text-sm">{{ s.tanggal_surat }}</dd></div>
-  <div><dt class="text-xs uppercase tracking-wide text-slate-400">Mitra</dt><dd class="mt-1 text-sm">{{ s.mitra }}</dd></div>
-  <div class="sm:col-span-2"><dt class="text-xs uppercase tracking-wide text-slate-400">Tujuan / klien</dt><dd class="mt-1 text-sm">{{ s.tujuan }}</dd></div>
-  <div class="sm:col-span-2"><dt class="text-xs uppercase tracking-wide text-slate-400">Keterangan</dt><dd class="mt-1 text-sm">{{ s.keterangan }}</dd></div>
-  <div><dt class="text-xs uppercase tracking-wide text-slate-400">Nomor referensi mitra</dt><dd class="mt-1 font-mono text-sm">{{ s.ref_no }}</dd></div>
-  <div><dt class="text-xs uppercase tracking-wide text-slate-400">Dibuat oleh</dt><dd class="mt-1 text-sm">{{ s.created_by }}</dd></div>
-</dl>
+<!-- rincian -->
+<div class="card mb-6 divide-y divide-ink-100">
+  <dl class="grid gap-x-6 gap-y-4 p-5 sm:grid-cols-2">
+    <div>
+      <dt class="section-title">Tujuan / klien</dt>
+      <dd class="mt-1 text-sm text-ink-900">{{ s.tujuan }}</dd>
+    </div>
+    <div>
+      <dt class="section-title">Mitra</dt>
+      <dd class="mt-1 text-sm text-ink-900">{{ s.mitra }}</dd>
+    </div>
+    <div>
+      <dt class="section-title">Nomor referensi mitra</dt>
+      <dd class="mt-1 mono text-ink-900">{{ s.ref_no }}</dd>
+    </div>
+    <div>
+      <dt class="section-title">Dibuat oleh</dt>
+      <dd class="mt-1 text-sm text-ink-900">{{ s.created_by }}</dd>
+    </div>
+    <div class="sm:col-span-2">
+      <dt class="section-title">Keterangan</dt>
+      <dd class="mt-1 whitespace-pre-line text-sm text-ink-700">{{ s.keterangan }}</dd>
+    </div>
+  </dl>
+</div>
 
+<!-- lampiran -->
+<div class="card mb-6">
+  <div class="border-b border-ink-200 px-5 py-3">
+    <h2 class="text-sm font-semibold text-ink-800">Lampiran</h2>
+    <p class="hint">Scan surat bertanda tangan, dokumen pendukung, atau foto.</p>
+  </div>
 
-<h2 class="mt-8 mb-3 text-sm font-semibold text-slate-700">Lampiran</h2>
-<div class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
   {% if lampiran.is_empty() %}
-  <p class="mb-4 text-sm text-slate-400">Belum ada lampiran.</p>
+  <div class="empty py-8">
+    <p class="empty-title">Belum ada lampiran</p>
+    <p class="empty-text">Unggah scan surat setelah ditandatangani.</p>
+  </div>
   {% else %}
-  <ul class="mb-4 divide-y divide-slate-100">
+  <ul class="divide-y divide-ink-100">
     {% for l in lampiran %}
-    <li class="flex items-center justify-between gap-3 py-2 text-sm">
+    <li class="flex items-center justify-between gap-3 px-5 py-2.5">
       <div class="min-w-0">
-        <a href="/surat/{{ s.id }}/lampiran/{{ l.id }}" class="block truncate font-medium text-mahakam-navy hover:underline">{{ l.nama }}</a>
-        <span class="text-xs text-slate-400">{{ l.ukuran }} · {{ l.mime }}</span>
+        <a href="/surat/{{ s.id }}/lampiran/{{ l.id }}" class="truncate text-sm font-medium text-brand hover:underline">{{ l.nama }}</a>
+        <div class="text-xs text-ink-400">{{ l.ukuran }} · {{ l.mime }}</div>
       </div>
       <form method="post" action="/surat/{{ s.id }}/lampiran/{{ l.id }}/hapus"
             onsubmit="return confirm('Hapus lampiran ini?')">
         <input type="hidden" name="csrf" value="{{ csrf }}">
-        <button class="text-xs text-slate-400 hover:text-red-600">Hapus</button>
+        <button class="cursor-pointer text-xs font-medium text-ink-500 hover:text-red-600">Hapus</button>
       </form>
     </li>
     {% endfor %}
   </ul>
   {% endif %}
 
-  <form method="post" action="/surat/{{ s.id }}/lampiran" enctype="multipart/form-data" class="flex flex-wrap items-center gap-3">
+  <form method="post" action="/surat/{{ s.id }}/lampiran" enctype="multipart/form-data"
+        class="flex flex-wrap items-center gap-3 border-t border-ink-200 px-5 py-3">
     <input type="hidden" name="csrf" value="{{ csrf }}">
     <input type="file" name="file" required accept=".pdf,.jpg,.jpeg,.png,.docx"
-           class="text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-1.5 file:text-sm">
-    <button class="rounded-lg bg-mahakam-navy px-4 py-1.5 text-sm font-semibold text-white hover:bg-slate-900">Unggah</button>
-    <span class="text-xs text-slate-400">PDF, JPG, PNG, DOCX · maks 10 MB</span>
+           class="text-sm file:mr-3 file:cursor-pointer file:rounded-md file:border file:border-ink-300 file:bg-white file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-ink-700 hover:file:bg-ink-50">
+    <button class="btn-quiet">Unggah</button>
+    <span class="text-xs text-ink-500">PDF, JPG, PNG, DOCX · maks 10 MB</span>
   </form>
 </div>
 
-{% if s.status == "draft" %}
-<form method="post" action="/surat/{{ s.id }}/kirim" class="mt-6 rounded-xl border border-green-200 bg-green-50 p-4">
-  <input type="hidden" name="csrf" value="{{ csrf }}">
-  <p class="mb-2 text-sm text-green-800">
-    Sudah diserahkan ke mitra? Tandai terkirim. Setelah terkirim, nomor tidak bisa dipakai ulang (kecuali setelan diubah ke always).
-  </p>
-  <button class="rounded-lg bg-green-700 px-4 py-1.5 text-sm font-semibold text-white hover:bg-green-800">Tandai terkirim</button>
-</form>
-{% endif %}
+<!-- aksi status -->
+<div class="space-y-3">
+  {% if s.status == "draft" %}
+  <form method="post" action="/surat/{{ s.id }}/kirim"
+        class="card border-emerald-200 bg-emerald-50/60 p-4">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <p class="text-sm text-emerald-900">
+      Sudah diserahkan ke mitra? Tandai <strong>terkirim</strong>. Setelah itu nomornya tidak bisa dipakai surat lain
+      (selama kebijakan <span class="mono">draft_only</span>).
+    </p>
+    <button class="btn mt-3 border border-emerald-300 bg-emerald-700 text-white hover:bg-emerald-800">
+      Tandai terkirim
+    </button>
+  </form>
+  {% endif %}
 
-{% if s.status != "batal" %}
-<form method="post" action="/surat/{{ s.id }}/batal" class="mt-6 rounded-xl border border-red-200 bg-red-50 p-4"
-      onsubmit="return confirm('Batalkan surat ini? Nomornya akan bebas dipakai lagi.')">
-  <input type="hidden" name="csrf" value="{{ csrf }}">
-  <p class="mb-2 text-sm text-red-800">
-    Kebijakan saat ini: <strong>{{ reuse_policy }}</strong>.
-    {% if reuse_policy == "draft_only" %}Nomor hanya bisa dipakai ulang kalau surat masih draft.{% else %}Nomor selalu bisa dipakai ulang.{% endif %}
-  </p>
-  <button class="rounded-lg bg-red-600 px-4 py-1.5 text-sm font-semibold text-white hover:bg-red-700">Batalkan surat</button>
-</form>
-{% endif %}
+  {% if s.status != "batal" %}
+  <form method="post" action="/surat/{{ s.id }}/batal" class="card p-4"
+        onsubmit="return confirm('Batalkan surat ini? Nomornya akan bebas dipakai lagi.')">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <p class="text-sm text-ink-600">
+      Kebijakan saat ini: <span class="mono">{{ reuse_policy }}</span>.
+      {% if reuse_policy == "draft_only" %}Nomor hanya bisa dipakai ulang kalau surat masih draft.{% else %}Nomor selalu bisa dipakai ulang.{% endif %}
+    </p>
+    <button class="btn-danger mt-3">Batalkan surat</button>
+  </form>
+  {% endif %}
+</div>
+
 {% endblock %}

@@ -1,70 +1,89 @@
 {% extends "base.html" %}
-{% block title %}Surat{% endblock %}
+{% block title %}Surat terbit{% endblock %}
 {% block content %}
+
 <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
   <div>
-    <h1 class="text-xl font-semibold">Surat</h1>
-    <p class="text-sm text-slate-500">{{ total }} surat</p>
+    <h1 class="page-title">Surat terbit</h1>
+    <p class="page-sub">Nomor yang keluar dari sistem ini. Untuk dokumen lama, buka <a href="/arsip" class="btn-link">Arsip dokumen</a>.</p>
   </div>
-  <a href="/surat/baru" class="rounded-lg bg-mahakam-navy px-4 py-2 text-sm font-semibold text-white hover:bg-slate-900">Ambil nomor</a>
+  <a href="/surat/baru" class="btn-primary">Ambil nomor</a>
 </div>
 
-<form method="get" action="/surat" class="mb-4 flex flex-wrap items-end gap-3 rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
-  <div class="flex-1 min-w-48">
-    <label class="mb-1 block text-xs font-medium text-slate-500">Cari nomor / tujuan</label>
-    <input name="q" value="{{ q }}" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm">
+<form method="get" action="/surat" class="card mb-3 flex flex-wrap items-end gap-3 p-4">
+  <div class="min-w-[14rem] flex-1">
+    <label for="q" class="label">Cari nomor / tujuan</label>
+    <input id="q" name="q" value="{{ q }}" class="input" placeholder="INV/MI/003 atau nama klien">
   </div>
   <div>
-    <label class="mb-1 block text-xs font-medium text-slate-500">Status</label>
-    <select name="status" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm">
-      <option value="" {% if status == "" %}selected{% endif %}>semua</option>
-      <option value="draft" {% if status == "draft" %}selected{% endif %}>draft</option>
-      <option value="terkirim" {% if status == "terkirim" %}selected{% endif %}>terkirim</option>
-      <option value="batal" {% if status == "batal" %}selected{% endif %}>batal</option>
+    <label for="status" class="label">Status</label>
+    <select id="status" name="status" class="input w-36">
+      <option value="" {% if status == "" %}selected{% endif %}>Semua</option>
+      <option value="draft" {% if status == "draft" %}selected{% endif %}>Draft</option>
+      <option value="terkirim" {% if status == "terkirim" %}selected{% endif %}>Terkirim</option>
+      <option value="batal" {% if status == "batal" %}selected{% endif %}>Batal</option>
     </select>
   </div>
-  <button class="rounded-lg border border-slate-300 px-4 py-1.5 text-sm font-medium hover:bg-slate-50">Filter</button>
+  <button class="btn-quiet">Terapkan</button>
+  {% if !q.is_empty() || !status.is_empty() %}
+  <a href="/surat" class="btn-link px-1 py-2">Reset</a>
+  {% endif %}
 </form>
 
-<div class="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
-<table class="w-full text-sm">
-  <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
-    <tr><th class="px-4 py-2">Nomor</th><th class="px-4 py-2">Tanggal</th><th class="px-4 py-2">Jenis</th>
-        <th class="px-4 py-2">Tujuan</th><th class="px-4 py-2">Status</th><th class="px-4 py-2"></th></tr>
-  </thead>
-  <tbody class="divide-y divide-slate-100">
-    {% if daftar.is_empty() %}
-    <tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">Belum ada surat.</td></tr>
-    {% endif %}
-    {% for s in daftar %}
-    <tr class="hover:bg-slate-50">
-      <td class="px-4 py-2 font-mono font-semibold">{{ s.nomor }}</td>
-      <td class="px-4 py-2">{{ s.tanggal_surat }}</td>
-      <td class="px-4 py-2">{{ s.kategori }}</td>
-      <td class="px-4 py-2">{{ s.tujuan }}</td>
-      <td class="px-4 py-2">
-        {% if s.status == "draft" %}<span class="rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-600">draft</span>
-        {% else if s.status == "terkirim" %}<span class="rounded bg-green-100 px-2 py-0.5 text-xs text-green-700">terkirim</span>
-        {% else %}<span class="rounded bg-red-100 px-2 py-0.5 text-xs text-red-700">batal</span>{% endif %}
-      </td>
-      <td class="px-4 py-2 text-right"><a href="/surat/{{ s.id }}" class="text-mahakam-navy hover:underline">Detail</a></td>
-    </tr>
-    {% endfor %}
-  </tbody>
-</table>
-</div>
-
-{% if total_halaman > 1 %}
-<div class="mt-4 flex items-center justify-between text-sm">
-  <span class="text-slate-500">Halaman {{ halaman }} dari {{ total_halaman }}</span>
-  <div class="flex gap-2">
-    {% if halaman > 1 %}
-    <a href="/surat?q={{ q }}&status={{ status }}&page={{ halaman - 1 }}" class="rounded-lg border border-slate-300 px-3 py-1 hover:bg-slate-50">&larr; Sebelumnya</a>
-    {% endif %}
-    {% if halaman < total_halaman %}
-    <a href="/surat?q={{ q }}&status={{ status }}&page={{ halaman + 1 }}" class="rounded-lg border border-slate-300 px-3 py-1 hover:bg-slate-50">Berikutnya &rarr;</a>
+<div class="card overflow-hidden">
+  {% if daftar.is_empty() %}
+  <div class="empty">
+    <p class="empty-title">{% if q.is_empty() && status.is_empty() %}Belum ada surat{% else %}Tidak ada yang cocok{% endif %}</p>
+    <p class="empty-text">
+      {% if q.is_empty() && status.is_empty() %}
+      Nomor pertama bisa diterbitkan dari menu <a href="/surat/baru" class="btn-link">Ambil nomor</a>.
+      {% else %}
+      Ubah kata kunci atau filter, atau <a href="/surat" class="btn-link">lihat semua</a>.
+      {% endif %}
+    </p>
+  </div>
+  {% else %}
+  <div class="overflow-x-auto">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Nomor</th>
+          <th class="w-28">Tanggal</th>
+          <th>Jenis</th>
+          <th>Tujuan</th>
+          <th class="w-24">Status</th>
+          <th class="w-20 text-right"></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in daftar %}
+        <tr>
+          <td class="mono whitespace-nowrap font-medium text-ink-900">{{ s.nomor }}</td>
+          <td class="whitespace-nowrap">{{ s.tanggal_surat }}</td>
+          <td class="whitespace-nowrap">{{ s.kategori }}</td>
+          <td class="max-w-64 truncate" title="{{ s.tujuan }}">{{ s.tujuan }}</td>
+          <td>
+            {% if s.status == "draft" %}<span class="badge-draft">draft</span>
+            {% else if s.status == "terkirim" %}<span class="badge-kirim">terkirim</span>
+            {% else %}<span class="badge-batal">batal</span>{% endif %}
+          </td>
+          <td class="text-right"><a href="/surat/{{ s.id }}" class="btn-link">Detail</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="flex items-center justify-between border-t border-ink-200 px-4 py-2 text-xs text-ink-500">
+    <span>{{ total }} surat</span>
+    {% if total_halaman > 1 %}
+    <span class="flex items-center gap-2">
+      {% if halaman > 1 %}<a class="btn-link" href="/surat?q={{ q }}&status={{ status }}&page={{ halaman - 1 }}">← Sebelumnya</a>{% endif %}
+      <span>Halaman {{ halaman }} / {{ total_halaman }}</span>
+      {% if halaman < total_halaman %}<a class="btn-link" href="/surat?q={{ q }}&status={{ status }}&page={{ halaman + 1 }}">Berikutnya →</a>{% endif %}
+    </span>
     {% endif %}
   </div>
+  {% endif %}
 </div>
-{% endif %}
+
 {% endblock %}

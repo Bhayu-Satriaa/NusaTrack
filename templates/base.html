@@ -1,34 +1,94 @@
-{% extends "layout.html" %}
-{% block body %}
-<header class="border-b border-slate-200 bg-white">
-  <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-3">
-    <div class="flex items-center gap-6">
-      <a href="/" class="flex items-baseline gap-2">
-        <span class="text-lg font-bold text-mahakam-navy">NusaTrack</span>
-        <span class="hidden text-xs text-slate-400 sm:inline">PT Mahakam Indonusa</span>
-      </a>
-      <nav class="flex items-center gap-4 text-sm">
-        <a href="/" class="text-slate-600 hover:text-mahakam-navy">Dashboard</a>
-        <a href="/surat" class="text-slate-600 hover:text-mahakam-navy">Surat</a>
-        <a href="/surat/baru" class="text-slate-600 hover:text-mahakam-navy">Ambil Nomor</a>
-        <a href="/jenis-surat" class="text-slate-600 hover:text-mahakam-navy">Jenis</a>
-        <a href="/mitra" class="text-slate-600 hover:text-mahakam-navy">Mitra</a>
-        <a href="/pengaturan" class="text-slate-600 hover:text-mahakam-navy">Pengaturan</a>
-        <a href="/impor" class="text-slate-600 hover:text-mahakam-navy">Impor</a>
-        <a href="/log" class="text-slate-600 hover:text-mahakam-navy">Log</a>
-      </nav>
-    </div>
-    <div class="flex items-center gap-4 text-sm">
-      <span class="hidden text-slate-500 sm:inline">{{ nama }}</span>
-      <a href="/password" class="text-slate-500 hover:text-mahakam-navy">Password</a>
-      <form method="post" action="/logout">
-        <button class="text-slate-500 hover:text-red-600">Keluar</button>
-      </form>
-    </div>
-  </div>
-</header>
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}NusaTrack{% endblock %} · PT Mahakam Indonusa</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body class="min-h-screen bg-ink-50 text-ink-900 antialiased">
+<div class="flex min-h-screen">
 
-<main class="mx-auto max-w-6xl px-6 py-8">
+  <!-- sidebar: desktop -->
+  <aside class="hidden w-56 shrink-0 flex-col border-r border-ink-200 bg-white md:flex">
+    <div class="border-b border-ink-200 px-4 py-4">
+      <div class="text-[15px] font-semibold tracking-tight text-brand">NusaTrack</div>
+      <div class="mt-0.5 text-[11px] uppercase tracking-wider text-ink-400">PT Mahakam Indonusa</div>
+    </div>
+
+    <nav class="flex-1 space-y-0.5 px-2 py-3">
+      <a href="/"          class="nav-link" data-nav="/">Dashboard</a>
+      <a href="/surat"     class="nav-link" data-nav="/surat">Surat terbit</a>
+      <a href="/arsip"     class="nav-link" data-nav="/arsip">Arsip dokumen</a>
+      <a href="/surat/baru" class="nav-link" data-nav="/surat/baru">Ambil nomor</a>
+
+      <div class="px-2.5 pt-4 pb-1 text-[10px] font-semibold uppercase tracking-wider text-ink-400">Master</div>
+      <a href="/jenis-surat" class="nav-link" data-nav="/jenis-surat">Jenis surat</a>
+      <a href="/mitra"       class="nav-link" data-nav="/mitra">Mitra</a>
+
+      <div class="px-2.5 pt-4 pb-1 text-[10px] font-semibold uppercase tracking-wider text-ink-400">Lainnya</div>
+      <a href="/impor"      class="nav-link" data-nav="/impor">Impor data</a>
+      <a href="/log"        class="nav-link" data-nav="/log">Log aktivitas</a>
+      <a href="/pengaturan" class="nav-link" data-nav="/pengaturan">Pengaturan</a>
+    </nav>
+
+    <div class="border-t border-ink-200 px-4 py-3">
+      <div class="truncate text-[13px] font-medium text-ink-800" title="{{ nama }}">{{ nama }}</div>
+      <div class="mt-1 flex items-center gap-3 text-[12px]">
+        <a href="/password" class="text-ink-500 hover:text-brand">Password</a>
+        <form method="post" action="/logout">
+          <button class="cursor-pointer text-ink-500 hover:text-red-600">Keluar</button>
+        </form>
+      </div>
+    </div>
+  </aside>
+
+  <!-- konten -->
+  <div class="flex min-w-0 flex-1 flex-col">
+    <!-- topbar: mobile -->
+    <header class="border-b border-ink-200 bg-white md:hidden">
+      <div class="flex items-center justify-between px-4 py-3">
+        <div>
+          <div class="text-sm font-semibold tracking-tight text-brand">NusaTrack</div>
+          <div class="text-[10px] uppercase tracking-wider text-ink-400">PT Mahakam Indonusa</div>
+        </div>
+        <form method="post" action="/logout">
+          <button class="text-[13px] text-ink-500 hover:text-red-600">Keluar</button>
+        </form>
+      </div>
+      <nav class="flex gap-1 overflow-x-auto px-2 pb-2">
+        <a href="/" class="nav-link whitespace-nowrap" data-nav="/">Dashboard</a>
+        <a href="/surat" class="nav-link whitespace-nowrap" data-nav="/surat">Surat</a>
+        <a href="/arsip" class="nav-link whitespace-nowrap" data-nav="/arsip">Arsip</a>
+        <a href="/surat/baru" class="nav-link whitespace-nowrap" data-nav="/surat/baru">Ambil nomor</a>
+        <a href="/jenis-surat" class="nav-link whitespace-nowrap" data-nav="/jenis-surat">Jenis</a>
+        <a href="/mitra" class="nav-link whitespace-nowrap" data-nav="/mitra">Mitra</a>
+        <a href="/impor" class="nav-link whitespace-nowrap" data-nav="/impor">Impor</a>
+        <a href="/log" class="nav-link whitespace-nowrap" data-nav="/log">Log</a>
+        <a href="/pengaturan" class="nav-link whitespace-nowrap" data-nav="/pengaturan">Pengaturan</a>
+      </nav>
+    </header>
+
+    <main class="mx-auto w-full max-w-5xl px-5 py-6 sm:px-8">
 {% block content %}{% endblock %}
-</main>
-{% endblock %}
+    </main>
+  </div>
+</div>
+
+<script>
+  // Tandai menu aktif dari path. Cukup di klien, tidak perlu ubah setiap handler.
+  (function () {
+    const path = location.pathname;
+    const links = document.querySelectorAll('[data-nav]');
+    let best = null, bestLen = -1;
+    for (const a of links) {
+      const key = a.getAttribute('data-nav');
+      if (key && (path === key || (key !== '/' && path.startsWith(key)))) {
+        if (key.length > bestLen) { best = a; bestLen = key.length; }
+      }
+    }
+    if (best) best.setAttribute('data-active', 'true');
+  })();
+</script>
+</body>
+</html>

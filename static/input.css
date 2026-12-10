@@ -1,8 +1,176 @@
 @import "tailwindcss";
 
+/* ------------------------------------------------------------------
+   NusaTrack design tokens
+   Warna dari kop surat PT Mahakam Indonusa (navy + cyan).
+   Prinsip: netral, padat, tipografi tegas. Tanpa gradien, tanpa glass,
+   tanpa bayangan berlapis.
+   Catatan teknis: Tailwind v4 tidak bisa @apply class buatan sendiri,
+   jadi tiap varian ditulis ulang penuh (bukan mewarisi .btn).
+------------------------------------------------------------------- */
 @theme {
-  /* warna korporat PT Mahakam Indonusa, diambil dari kop surat */
-  --color-mahakam-navy: #1b2a6b;
-  --color-mahakam-cyan: #35c6e8;
-  --color-mahakam-teal: #00c4b3;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+
+  --color-brand: #1f487c;
+  --color-brand-hover: #1a3c67;
+  --color-brand-soft: #edf2f9;
+  --color-brand-line: #c9d6e8;
+
+  --color-accent: #1897d4;
+
+  --color-ink-950: #0b1220;
+  --color-ink-900: #111827;
+  --color-ink-800: #1f2937;
+  --color-ink-700: #374151;
+  --color-ink-600: #4b5563;
+  --color-ink-500: #6b7280;
+  --color-ink-400: #9ca3af;
+  --color-ink-300: #d1d5db;
+  --color-ink-200: #e5e7eb;
+  --color-ink-100: #f3f4f6;
+  --color-ink-50: #f9fafb;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+
+  /* alias lama: template yang belum ditulis ulang tetap memakai warna korporat */
+  --color-mahakam-navy: var(--color-brand);
+  --color-mahakam-cyan: var(--color-accent);
+  --color-mahakam-teal: var(--color-accent);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font-feature-settings: "cv11", "ss01";
+  }
+  /* angka rata kolom: penting untuk tabel nomor surat */
+  .tnum,
+  table td,
+  table th {
+    font-variant-numeric: tabular-nums;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-md border border-ink-200 bg-white;
+  }
+
+  .label {
+    @apply mb-1 block text-[13px] font-medium text-ink-700;
+  }
+
+  .hint {
+    @apply mt-1 text-xs leading-relaxed text-ink-500;
+  }
+
+  .input {
+    @apply min-h-[44px] w-full rounded-md border border-ink-300 bg-white px-3 py-2 text-sm
+      text-ink-900 placeholder:text-ink-400
+      focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand sm:min-h-[36px];
+  }
+
+  .btn-primary {
+    @apply inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2
+      rounded-md bg-brand px-3.5 py-2 text-sm font-medium text-white transition-colors
+      duration-150 hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50
+      sm:min-h-[36px];
+  }
+
+  .btn-quiet {
+    @apply inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2
+      rounded-md border border-ink-300 bg-white px-3.5 py-2 text-sm font-medium
+      text-ink-700 transition-colors duration-150 hover:bg-ink-50
+      disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-[36px];
+  }
+
+  .btn-danger {
+    @apply inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2
+      rounded-md bg-red-600 px-3.5 py-2 text-sm font-medium text-white transition-colors
+      duration-150 hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50
+      sm:min-h-[36px];
+  }
+
+  .btn-link {
+    @apply cursor-pointer text-sm font-medium text-brand hover:underline;
+  }
+
+  /* tabel: permukaan utama aplikasi ini */
+  .table {
+    @apply w-full border-collapse text-sm;
+  }
+  .table thead th {
+    @apply whitespace-nowrap border-b border-ink-200 bg-ink-50 px-3 py-2
+      text-left text-[11px] font-semibold uppercase tracking-wider text-ink-500;
+  }
+  .table tbody td {
+    @apply border-b border-ink-100 px-3 py-2 align-middle text-ink-700;
+  }
+  .table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+  .table tbody tr:hover {
+    @apply bg-ink-50;
+  }
+
+  .mono {
+    @apply font-mono text-[13px] tracking-tight;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1.5 rounded-sm border px-1.5 py-0.5
+      text-[11px] font-medium uppercase tracking-wide;
+  }
+  .badge-draft {
+    @apply inline-flex items-center gap-1.5 rounded-sm border border-ink-300
+      bg-ink-100 px-1.5 py-0.5 text-[11px] font-medium uppercase tracking-wide text-ink-600;
+  }
+  .badge-kirim {
+    @apply inline-flex items-center gap-1.5 rounded-sm border border-emerald-300
+      bg-emerald-50 px-1.5 py-0.5 text-[11px] font-medium uppercase tracking-wide text-emerald-800;
+  }
+  .badge-batal {
+    @apply inline-flex items-center gap-1.5 rounded-sm border border-red-300
+      bg-red-50 px-1.5 py-0.5 text-[11px] font-medium uppercase tracking-wide text-red-700;
+  }
+  .badge-aktif {
+    @apply inline-flex items-center gap-1.5 rounded-sm border border-brand-line
+      bg-brand-soft px-1.5 py-0.5 text-[11px] font-medium uppercase tracking-wide text-brand;
+  }
+
+  .empty {
+    @apply px-6 py-12 text-center;
+  }
+  .empty-title {
+    @apply text-sm font-medium text-ink-700;
+  }
+  .empty-text {
+    @apply mx-auto mt-1 max-w-sm text-sm leading-relaxed text-ink-500;
+  }
+
+  .nav-link {
+    @apply flex items-center gap-2 rounded-md px-2.5 py-1.5 text-[13px] font-medium
+      text-ink-600 transition-colors duration-150 hover:bg-ink-100 hover:text-ink-900;
+  }
+  .nav-link[data-active="true"] {
+    @apply bg-brand-soft text-brand;
+  }
+
+  .page-title {
+    @apply text-lg font-semibold tracking-tight text-ink-900;
+  }
+  .page-sub {
+    @apply mt-0.5 text-sm text-ink-500;
+  }
+  .section-title {
+    @apply text-[11px] font-semibold uppercase tracking-wider text-ink-500;
+  }
 }

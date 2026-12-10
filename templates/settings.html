@@ -2,69 +2,69 @@
 {% block title %}Pengaturan{% endblock %}
 {% block content %}
 <h1 class="mb-1 text-xl font-semibold">Pengaturan</h1>
-<p class="mb-6 text-sm text-slate-500">Dipakai saat mencetak nomor surat, kop, dan blok tanda tangan di PDF.</p>
+<p class="mb-6 text-sm text-ink-500">Dipakai saat mencetak nomor surat, kop, dan blok tanda tangan di PDF.</p>
 
 {% if ok %}
-<div class="mb-4 rounded-lg bg-green-50 px-3 py-2 text-sm text-green-700 ring-1 ring-green-200">Tersimpan.</div>
+<div class="mb-4 rounded-md bg-green-50 px-3 py-2 text-sm text-green-700 ring-1 ring-green-200">Tersimpan.</div>
 {% endif %}
 
-<form method="post" action="/pengaturan" class="max-w-2xl space-y-4 rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+<form method="post" action="/pengaturan" class="card max-w-2xl space-y-4 p-5">
   <input type="hidden" name="csrf" value="{{ csrf }}">
 
   <div>
-    <label class="mb-1 block text-sm font-medium">Nama perusahaan</label>
-    <input name="nama_pt" value="{{ nama_pt }}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+    <label class="label">Nama perusahaan</label>
+    <input name="nama_pt" value="{{ nama_pt }}" class="input">
   </div>
 
   <div>
-    <label class="mb-1 block text-sm font-medium">Kode perusahaan di nomor surat</label>
-    <input name="kode_pt" value="{{ kode_pt }}" class="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm">
-    <p class="mt-1 text-xs text-slate-400">Contoh: <span class="font-mono">INV/{{ kode_pt }}/001/X/2026</span>. Hanya mempengaruhi nomor baru.</p>
+    <label class="label">Kode perusahaan di nomor surat</label>
+    <input name="kode_pt" value="{{ kode_pt }}" class="input mono">
+    <p class="hint">Contoh: <span class="font-mono">INV/{{ kode_pt }}/001/X/2026</span>. Hanya mempengaruhi nomor baru.</p>
   </div>
 
   <div>
-    <label class="mb-1 block text-sm font-medium">Tagline</label>
-    <input name="tagline" value="{{ tagline }}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+    <label class="label">Tagline</label>
+    <input name="tagline" value="{{ tagline }}" class="input">
   </div>
 
   <div>
-    <label class="mb-1 block text-sm font-medium">Alamat kantor</label>
-    <input name="alamat" value="{{ alamat }}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+    <label class="label">Alamat kantor</label>
+    <input name="alamat" value="{{ alamat }}" class="input">
   </div>
 
   <div class="grid gap-4 sm:grid-cols-2">
     <div>
-      <label class="mb-1 block text-sm font-medium">Telepon</label>
-      <input name="telepon" value="{{ telepon }}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+      <label class="label">Telepon</label>
+      <input name="telepon" value="{{ telepon }}" class="input">
     </div>
     <div>
-      <label class="mb-1 block text-sm font-medium">Website</label>
-      <input name="website" value="{{ website }}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+      <label class="label">Website</label>
+      <input name="website" value="{{ website }}" class="input">
     </div>
   </div>
 
-  <div class="border-t border-slate-100 pt-4">
-    <h2 class="mb-3 text-sm font-semibold text-slate-700">Blok tanda tangan (PDF)</h2>
+  <div class="border-t border-ink-100 pt-4">
+    <h2 class="mb-3 text-sm font-semibold text-ink-700">Blok tanda tangan (PDF)</h2>
     <div class="grid gap-4 sm:grid-cols-2">
       <div>
-        <label class="mb-1 block text-sm font-medium">Kota</label>
-        <input name="kota" value="{{ kota }}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+        <label class="label">Kota</label>
+        <input name="kota" value="{{ kota }}" class="input">
       </div>
       <div>
-        <label class="mb-1 block text-sm font-medium">Jabatan</label>
-        <input name="jabatan_ttd" value="{{ jabatan_ttd }}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+        <label class="label">Jabatan</label>
+        <input name="jabatan_ttd" value="{{ jabatan_ttd }}" class="input">
       </div>
     </div>
     <div class="mt-4">
-      <label class="mb-1 block text-sm font-medium">Nama penandatangan</label>
-      <input name="penandatangan" value="{{ penandatangan }}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-      <p class="mt-1 text-xs text-slate-400">Nama ini tercetak di PDF. Tanda tangan basah tetap dibubuhkan manual.</p>
+      <label class="label">Nama penandatangan</label>
+      <input name="penandatangan" value="{{ penandatangan }}" class="input">
+      <p class="hint">Nama ini tercetak di PDF. Tanda tangan basah tetap dibubuhkan manual.</p>
     </div>
   </div>
 
-  <div class="border-t border-slate-100 pt-4">
-    <label class="mb-1 block text-sm font-medium">Kebijakan nomor batal</label>
-    <select name="reuse_policy" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+  <div class="border-t border-ink-100 pt-4">
+    <label class="label">Kebijakan nomor batal</label>
+    <select name="reuse_policy" class="input">
       <option value="draft_only" {% if reuse_policy == "draft_only" %}selected{% endif %}>
         draft_only — nomor hanya bisa dipakai ulang kalau surat masih draft
       </option>
@@ -72,11 +72,11 @@
         always — nomor selalu bisa dipakai ulang, termasuk surat yang sudah terkirim
       </option>
     </select>
-    <p class="mt-1 text-xs text-slate-400">
+    <p class="hint">
       draft_only disarankan: nomor yang sudah dipegang mitra tidak bisa dipakai surat lain.
     </p>
   </div>
 
-  <button class="rounded-lg bg-mahakam-navy px-4 py-2 text-sm font-semibold text-white hover:bg-slate-900">Simpan</button>
+  <button class="rounded-md bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-ink-900">Simpan</button>
 </form>
 {% endblock %}

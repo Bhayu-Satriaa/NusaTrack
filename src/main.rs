@@ -7,7 +7,7 @@ use axum::{
 };
 use nusatrack::{
     auth, config, db,
-    routes::{self, importer, letters, master, reports},
+    routes::{self, archive, importer, letters, master, reports},
     AppState,
 };
 use std::net::SocketAddr;
@@ -111,6 +111,9 @@ async fn main() -> anyhow::Result<()> {
         .route("/mitra", get(master::partners).post(master::partner_create))
         .route("/mitra/{id}/toggle", post(master::partner_toggle))
         .route("/log", get(reports::log_page))
+        .route("/arsip", get(archive::list).post(archive::unggah))
+        .route("/arsip/{id}/unduh", get(archive::unduh))
+        .route("/arsip/{id}/hapus", post(archive::hapus))
         .route("/impor", get(importer::form).post(importer::unggah))
         .route("/impor/lihat", get(importer::lihat))
         .route("/impor/{batch}", post(importer::commit))

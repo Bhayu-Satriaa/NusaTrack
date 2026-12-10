@@ -1,79 +1,87 @@
 {% extends "base.html" %}
 {% block title %}Dashboard{% endblock %}
 {% block content %}
+
 <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
   <div>
-    <h1 class="text-xl font-semibold">Ringkasan {{ tahun }}</h1>
-    <p class="text-sm text-slate-500">Surat terbit, per bulan, dan per jenis.</p>
+    <h1 class="page-title">Ringkasan {{ tahun }}</h1>
+    <p class="page-sub">Surat terbit, sebaran bulanan, dan sebaran per jenis.</p>
   </div>
   <div class="flex gap-2">
-    <a href="/surat/baru" class="rounded-lg bg-mahakam-navy px-4 py-2 text-sm font-semibold text-white hover:bg-slate-900">Ambil nomor</a>
-    <a href="/surat/export" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-slate-50">Export CSV</a>
+    <a href="/surat/baru" class="btn-primary">Ambil nomor</a>
+    <a href="/surat/export" class="btn-quiet">Export CSV</a>
   </div>
 </div>
 
-<div class="grid gap-4 sm:grid-cols-3">
-  <div class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-    <div class="text-xs uppercase tracking-wide text-slate-400">Total surat aktif</div>
-    <div class="mt-1 text-3xl font-bold text-mahakam-navy">{{ total_surat }}</div>
+<!-- tiga angka utama: satu blok, bukan tiga kartu mengapung -->
+<div class="card mb-6 grid grid-cols-1 divide-y divide-ink-100 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+  <div class="px-5 py-4">
+    <div class="section-title">Total surat aktif</div>
+    <div class="mt-1 text-2xl font-semibold tabular-nums text-ink-900">{{ total_surat }}</div>
   </div>
-  <div class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-    <div class="text-xs uppercase tracking-wide text-slate-400">Terbit bulan ini</div>
-    <div class="mt-1 text-3xl font-bold text-mahakam-cyan">{{ total_bulan_ini }}</div>
+  <div class="px-5 py-4">
+    <div class="section-title">Terbit bulan ini</div>
+    <div class="mt-1 text-2xl font-semibold tabular-nums text-brand">{{ total_bulan_ini }}</div>
   </div>
-  <div class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-    <div class="text-xs uppercase tracking-wide text-slate-400">Dibatalkan</div>
-    <div class="mt-1 text-3xl font-bold text-slate-400">{{ total_batal }}</div>
+  <div class="px-5 py-4">
+    <div class="section-title">Dibatalkan</div>
+    <div class="mt-1 text-2xl font-semibold tabular-nums text-ink-500">{{ total_batal }}</div>
   </div>
 </div>
 
-<div class="mt-6 grid gap-6 lg:grid-cols-2">
-  <div class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
-    <h2 class="mb-4 text-sm font-semibold text-slate-700">Surat per bulan</h2>
-    <div class="space-y-2">
+<div class="mb-6 grid gap-6 lg:grid-cols-2">
+  <div class="card p-5">
+    <h2 class="section-title mb-4">Surat per bulan</h2>
+    <div class="space-y-1.5">
       {% for b in per_bulan %}
       <div class="flex items-center gap-3 text-sm">
-        <span class="w-9 shrink-0 text-xs uppercase text-slate-400">{{ b.label }}</span>
-        <div class="h-4 flex-1 rounded bg-slate-100">
-          <div class="h-4 rounded bg-mahakam-navy" style="width: {{ b.persen }}%"></div>
+        <span class="w-8 shrink-0 text-[11px] uppercase tracking-wide text-ink-400">{{ b.label }}</span>
+        <div class="h-3 flex-1 overflow-hidden rounded-sm bg-ink-100">
+          <div class="h-3 bg-brand" style="width: {{ b.persen }}%"></div>
         </div>
-        <span class="w-8 shrink-0 text-right tabular-nums">{{ b.jumlah }}</span>
+        <span class="w-6 shrink-0 text-right text-xs tabular-nums text-ink-600">{{ b.jumlah }}</span>
       </div>
       {% endfor %}
     </div>
   </div>
 
-  <div class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
-    <h2 class="mb-4 text-sm font-semibold text-slate-700">Surat per jenis</h2>
-    <div class="space-y-2">
+  <div class="card p-5">
+    <h2 class="section-title mb-4">Surat per jenis</h2>
+    <div class="space-y-1.5">
       {% for k in per_jenis %}
       <div class="flex items-center gap-3 text-sm">
-        <span class="w-9 shrink-0 font-mono text-xs text-slate-500">{{ k.label }}</span>
-        <div class="h-4 flex-1 rounded bg-slate-100">
-          <div class="h-4 rounded bg-mahakam-cyan" style="width: {{ k.persen }}%"></div>
+        <span class="w-8 shrink-0 mono text-[11px] text-ink-500">{{ k.label }}</span>
+        <div class="h-3 flex-1 overflow-hidden rounded-sm bg-ink-100">
+          <div class="h-3 bg-accent" style="width: {{ k.persen }}%"></div>
         </div>
-        <span class="w-8 shrink-0 text-right tabular-nums">{{ k.jumlah }}</span>
+        <span class="w-6 shrink-0 text-right text-xs tabular-nums text-ink-600">{{ k.jumlah }}</span>
       </div>
       {% endfor %}
     </div>
   </div>
 </div>
 
-<div class="mt-6 rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
-  <h2 class="mb-3 text-sm font-semibold text-slate-700">Nomor terakhir terbit</h2>
+<div class="card overflow-hidden">
+  <div class="border-b border-ink-200 px-5 py-3">
+    <h2 class="text-sm font-semibold text-ink-800">Nomor terakhir terbit</h2>
+  </div>
   {% if terakhir.is_empty() %}
-  <p class="text-sm text-slate-400">Belum ada nomor terbit.</p>
+  <div class="empty py-8">
+    <p class="empty-title">Belum ada nomor terbit</p>
+    <p class="empty-text">Mulai dari <a href="/surat/baru" class="btn-link">Ambil nomor</a>.</p>
+  </div>
   {% else %}
-  <table class="w-full text-sm">
-    <thead class="text-left text-xs uppercase tracking-wide text-slate-400">
-      <tr><th class="pb-2">Jenis</th><th class="pb-2">Tahun</th><th class="pb-2">Nomor</th></tr>
+  <table class="table">
+    <thead>
+      <tr><th>Jenis</th><th class="w-20">Tahun</th><th>Nomor</th></tr>
     </thead>
-    <tbody class="divide-y divide-slate-100">
+    <tbody>
       {% for t in terakhir %}
-      <tr><td class="py-2">{{ t.nama }}</td><td class="py-2">{{ t.tahun }}</td><td class="py-2 font-mono">{{ t.nomor }}</td></tr>
+      <tr><td>{{ t.nama }}</td><td>{{ t.tahun }}</td><td class="mono">{{ t.nomor }}</td></tr>
       {% endfor %}
     </tbody>
   </table>
   {% endif %}
 </div>
+
 {% endblock %}

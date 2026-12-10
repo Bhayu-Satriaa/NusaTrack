@@ -18,7 +18,7 @@ use tower_sessions::Session;
 const MAX_BYTES: usize = 10 * 1024 * 1024;
 
 /// (mime tersimpan, ekstensi, label) — dicek dari isi file, bukan nama.
-fn jenis_diizinkan(byte: &[u8]) -> Option<(&'static str, &'static str)> {
+pub fn jenis_diizinkan(byte: &[u8]) -> Option<(&'static str, &'static str)> {
     let k = infer::get(byte)?;
     match k.mime_type() {
         "application/pdf" => Some(("application/pdf", "pdf")),

@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Arsip dokumen{% endblock %}
+{% block content %}
+
+<div class="mb-6 flex flex-wrap items-end justify-between gap-3">
+  <div>
+    <h1 class="page-title">Arsip dokumen</h1>
+    <p class="page-sub">Surat yang sudah ada sebelum sistem ini: scan, PDF, atau DOCX. Nomor dan jenis boleh apa adanya.</p>
+  </div>
+  <a href="#unggah" class="btn-primary">Unggah dokumen</a>
+</div>
+
+{% if let Some(p) = pesan %}
+<div class="mb-4 rounded-md border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{{ p }}</div>
+{% endif %}
+{% if let Some(e) = error %}
+<div class="mb-4 rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">{{ e }}</div>
+{% endif %}
+
+<!-- unggah -->
+<section id="unggah" class="card mb-6 p-5">
+  <h2 class="section-title mb-4">Unggah dokumen</h2>
+  <form method="post" action="/arsip" enctype="multipart/form-data" class="space-y-4">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+
+    <div class="grid gap-4 sm:grid-cols-3">
+      <div>
+        <label for="nomor" class="label">Nomor surat</label>
+        <input id="nomor" name="nomor" class="input mono" placeholder="SPH/MI/001/I/2023">
+        <p class="hint">Boleh kosong kalau tidak terbaca.</p>
+      </div>
+      <div>
+        <label for="tanggal" class="label">Tanggal surat</label>
+        <input id="tanggal" name="tanggal" type="date" class="input">
+      </div>
+      <div>
+        <label for="jenis" class="label">Jenis surat</label>
+        <input id="jenis" name="jenis" class="input" placeholder="Penawaran Harga" list="jenis-list">
+        <datalist id="jenis-list">
+          <option value="Surat Jalan"><option value="Penawaran Harga"><option value="Invoice">
+          <option value="Surat Perintah Penugasan"><option value="Surat Perintah Kerja">
+        </datalist>
+      </div>
+    </div>
+
+    <div>
+      <label for="tujuan" class="label">Tujuan / klien</label>
+      <input id="tujuan" name="tujuan" class="input">
+    </div>
+
+    <div>
+      <label for="keterangan" class="label">Keterangan</label>
+      <textarea id="keterangan" name="keterangan" rows="2" class="input" placeholder="Perihal, nomor PO, catatan lain"></textarea>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3 border-t border-ink-100 pt-4">
+      <input type="file" name="file" required accept=".pdf,.jpg,.jpeg,.png,.docx"
+             class="text-sm file:mr-3 file:cursor-pointer file:rounded-md file:border file:border-ink-300 file:bg-white file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-ink-700 hover:file:bg-ink-50">
+      <button class="btn-primary">Simpan ke arsip</button>
+      <span class="text-xs text-ink-500">PDF, JPG, PNG, DOCX · maks 10 MB</span>
+    </div>
+  </form>
+</section>
+
+<!-- pencarian -->
+<form method="get" action="/arsip" class="mb-3 flex items-end gap-2">
+  <div class="flex-1">
+    <label for="q" class="sr-only">Cari dokumen</label>
+    <input id="q" name="q" value="{{ q }}" class="input" placeholder="Cari nomor, jenis, atau tujuan…">
+  </div>
+  <button class="btn-quiet">Cari</button>
+  {% if !q.is_empty() %}<a href="/arsip" class="btn-link px-2 py-2">Reset</a>{% endif %}
+</form>
+
+<!-- daftar -->
+<div class="card overflow-hidden">
+  {% if daftar.is_empty() %}
+  <div class="empty">
+    <p class="empty-title">{% if q.is_empty() %}Arsip masih kosong{% else %}Tidak ada dokumen yang cocok{% endif %}</p>
+    <p class="empty-text">
+      {% if q.is_empty() %}
+      Unggah scan surat lama di form di atas. Untuk surat baru, pakai menu <a href="/surat/baru" class="btn-link">Ambil nomor</a>.
+      {% else %}
+      Coba kata kunci lain, atau <a href="/arsip" class="btn-link">lihat semua dokumen</a>.
+      {% endif %}
+    </p>
+  </div>
+  {% else %}
+  <div class="overflow-x-auto">
+    <table class="table">
+      <thead>
+        <tr>
+          <th class="w-28">Tanggal</th>
+          <th>Nomor</th>
+          <th>Jenis</th>
+          <th>Tujuan</th>
+          <th>Berkas</th>
+          <th class="w-24 text-right">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in daftar %}
+        <tr>
+          <td class="whitespace-nowrap">{% if let Some(t) = a.tanggal %}{{ t }}{% else %}<span class="text-ink-400">—</span>{% endif %}</td>
+          <td class="mono">{% if a.nomor.is_empty() %}<span class="text-ink-400">—</span>{% else %}{{ a.nomor }}{% endif %}</td>
+          <td>{% if a.jenis.is_empty() %}<span class="text-ink-400">—</span>{% else %}{{ a.jenis }}{% endif %}</td>
+          <td class="max-w-56 truncate" title="{{ a.tujuan }}">{{ a.tujuan }}</td>
+          <td>
+            <a href="/arsip/{{ a.id }}/unduh" target="_blank" class="btn-link">{{ a.original_name }}</a>
+            <span class="ml-1 text-xs text-ink-400">{{ a.ukuran }}</span>
+          </td>
+          <td class="text-right">
+            <form method="post" action="/arsip/{{ a.id }}/hapus"
+                  onsubmit="return confirm('Hapus dokumen ini dari arsip?')">
+              <input type="hidden" name="csrf" value="{{ csrf }}">
+              <button class="cursor-pointer text-xs font-medium text-ink-500 hover:text-red-600">Hapus</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="flex items-center justify-between border-t border-ink-200 px-4 py-2 text-xs text-ink-500">
+    <span>{{ total }} dokumen</span>
+    {% if total_halaman > 1 %}
+    <span class="flex items-center gap-2">
+      {% if halaman > 1 %}<a class="btn-link" href="/arsip?q={{ q }}&page={{ halaman - 1 }}">← Sebelumnya</a>{% endif %}
+      <span>Halaman {{ halaman }} / {{ total_halaman }}</span>
+      {% if halaman < total_halaman %}<a class="btn-link" href="/arsip?q={{ q }}&page={{ halaman + 1 }}">Berikutnya →</a>{% endif %}
+    </span>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}
