@@ -1,0 +1,6 @@
+/target
+.env
+/storage/uploads
+/bin
+*.log
+.DS_Store

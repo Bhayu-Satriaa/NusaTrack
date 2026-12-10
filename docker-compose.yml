@@ -1,0 +1,26 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: nusatrack-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: nusatrack
+      POSTGRES_PASSWORD: nusatrack
+      POSTGRES_DB: nusatrack
+      TZ: Asia/Makassar
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nusatrack -d nusatrack"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+# Catatan: docker-compose dijalankan dari Windows (Docker Desktop), bukan dari WSL.
+# Di WSL, integrasi Docker belum aktif; pakai docker.exe atau nyalakan
+# Settings > Resources > WSL Integration.
+
+volumes:
+  pgdata:

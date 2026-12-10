@@ -1,0 +1,8 @@
+@import "tailwindcss";
+
+@theme {
+  /* warna korporat PT Mahakam Indonusa, diambil dari kop surat */
+  --color-mahakam-navy: #1b2a6b;
+  --color-mahakam-cyan: #35c6e8;
+  --color-mahakam-teal: #00c4b3;
+}
