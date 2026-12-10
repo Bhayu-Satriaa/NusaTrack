@@ -133,7 +133,7 @@ async fn html_surat(st: &AppState, id: i64) -> Result<String> {
     };
 
     // URL absolut: Chromium membaca HTML dari file://, jadi path relatif tidak akan ketemu
-    let kop_src = format!("{}/static/kop/kop-invoice.png", st.base_url);
+    let kop_src = format!("{}/static/kop/kop-invoice.png", st.asset_base);
 
     let hari = r.tanggal.format("%d").to_string();
     let bulan = bulan_panjang(r.tanggal.format("%m").to_string().parse().unwrap_or(1));

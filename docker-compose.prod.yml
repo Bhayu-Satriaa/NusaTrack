@@ -12,6 +12,7 @@ services:
       DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
       BIND: 0.0.0.0:8080
       BASE_URL: https://${DOMAIN}
+      PDF_ASSET_BASE: http://127.0.0.1:8080
       COOKIE_SECURE: "true"
       UPLOAD_DIR: /data/uploads
       ADMIN_EMAIL: ${ADMIN_EMAIL}

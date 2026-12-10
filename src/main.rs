@@ -66,6 +66,7 @@ async fn main() -> anyhow::Result<()> {
         pool,
         upload_dir: cfg.upload_dir.clone(),
         base_url: cfg.base_url.clone(),
+        asset_base: cfg.asset_base.clone(),
     };
 
     let protected = Router::new()

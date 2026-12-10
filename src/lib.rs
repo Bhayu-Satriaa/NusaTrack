@@ -13,6 +13,8 @@ use sqlx::PgPool;
 pub struct AppState {
     pub pool: PgPool,
     pub upload_dir: String,
-    /// Alamat dasar aplikasi, dipakai Chromium untuk memuat aset statis.
+    /// Alamat dasar aplikasi.
     pub base_url: String,
+    /// Alamat yang dipakai Chromium untuk memuat aset statis (kop).
+    pub asset_base: String,
 }
