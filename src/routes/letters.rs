@@ -462,3 +462,40 @@ pub async fn cancel(
     let _ = tx.commit().await;
     Redirect::to(&format!("/surat/{id}")).into_response()
 }
+
+/// Tandai surat sudah diserahkan ke mitra. Setelah ini nomor tidak boleh
+/// dipakai ulang kalau reuse_policy = draft_only.
+pub async fn kirim(
+    State(st): State<AppState>,
+    session: Session,
+    Path(id): Path<i64>,
+    Form(f): Form<BatalForm>,
+) -> Response {
+    if !csrf_valid(&session, &f.csrf).await {
+        return Redirect::to(&format!("/surat/{id}")).into_response();
+    }
+
+    let status: Option<String> = sqlx::query_scalar("SELECT status::text FROM letters WHERE id = $1")
+        .bind(id)
+        .fetch_optional(&st.pool)
+        .await
+        .ok()
+        .flatten();
+
+    if status.as_deref() == Some("draft") {
+        let _ = sqlx::query("UPDATE letters SET status = 'terkirim', updated_at = now() WHERE id = $1")
+            .bind(id)
+            .execute(&st.pool)
+            .await;
+        let uid = crate::auth::current_uid(&session).await.unwrap_or(0);
+        let _ = sqlx::query(
+            "INSERT INTO activity_log (user_id, aksi, target_tabel, target_id)
+             VALUES ($1, 'surat_terkirim', 'letters', $2)",
+        )
+        .bind(uid)
+        .bind(id)
+        .execute(&st.pool)
+        .await;
+    }
+    Redirect::to(&format!("/surat/{id}")).into_response()
+}

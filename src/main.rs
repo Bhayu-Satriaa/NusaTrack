@@ -85,6 +85,7 @@ async fn main() -> anyhow::Result<()> {
         .route("/surat/{id}/pdf", get(nusatrack::pdf::surat_pdf))
         .route("/surat/{id}/pratinjau", get(nusatrack::pdf::pratinjau))
         .route("/surat/{id}/batal", post(letters::cancel))
+        .route("/surat/{id}/kirim", post(letters::kirim))
         .route(
             "/surat/{id}/lampiran",
             post(routes::attachments::upload),

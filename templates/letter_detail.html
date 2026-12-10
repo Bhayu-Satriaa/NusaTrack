@@ -64,6 +64,16 @@
   </form>
 </div>
 
+{% if s.status == "draft" %}
+<form method="post" action="/surat/{{ s.id }}/kirim" class="mt-6 rounded-xl border border-green-200 bg-green-50 p-4">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <p class="mb-2 text-sm text-green-800">
+    Sudah diserahkan ke mitra? Tandai terkirim. Setelah terkirim, nomor tidak bisa dipakai ulang (kecuali setelan diubah ke always).
+  </p>
+  <button class="rounded-lg bg-green-700 px-4 py-1.5 text-sm font-semibold text-white hover:bg-green-800">Tandai terkirim</button>
+</form>
+{% endif %}
+
 {% if s.status != "batal" %}
 <form method="post" action="/surat/{{ s.id }}/batal" class="mt-6 rounded-xl border border-red-200 bg-red-50 p-4"
       onsubmit="return confirm('Batalkan surat ini? Nomornya akan bebas dipakai lagi.')">
