@@ -7,7 +7,7 @@ use axum::{
 };
 use nusatrack::{
     auth, config, db,
-    routes::{self, letters, master, reports},
+    routes::{self, importer, letters, master, reports},
     AppState,
 };
 use std::net::SocketAddr;
@@ -30,6 +30,7 @@ async fn main() -> anyhow::Result<()> {
     let cfg = config::Config::from_env()?;
     let pool = db::connect(&cfg.database_url).await?;
     db::migrate(&pool).await?;
+    db::set_pool(pool.clone());
 
     // Subcommand ops: `nusatrack set-password <email>` lalu password dari stdin
     if let Some(cmd) = std::env::args().nth(1) {
@@ -108,6 +109,9 @@ async fn main() -> anyhow::Result<()> {
         .route("/mitra", get(master::partners).post(master::partner_create))
         .route("/mitra/{id}/toggle", post(master::partner_toggle))
         .route("/log", get(reports::log_page))
+        .route("/impor", get(importer::form).post(importer::unggah))
+        .route("/impor/lihat", get(importer::lihat))
+        .route("/impor/{batch}", post(importer::commit))
         .route("/surat/export", get(reports::export_csv))
         .route(
             "/pengaturan",

@@ -64,3 +64,34 @@ pub async fn set_password(pool: &PgPool, email: &str, password: &str) -> anyhow:
     }
     Ok(())
 }
+
+// Pool global untuk pemakaian di tempat yang tidak membawa AppState (parser impor).
+static POOL: std::sync::OnceLock<PgPool> = std::sync::OnceLock::new();
+
+pub fn set_pool(pool: PgPool) {
+    let _ = POOL.set(pool);
+}
+
+/// Cari id jenis surat dari kodenya. None kalau tidak ada / belum terdaftar.
+pub async fn kategori_id(kode: &str) -> Option<i64> {
+    let pool = POOL.get()?;
+    sqlx::query_scalar::<_, i64>("SELECT id FROM letter_categories WHERE upper(kode) = upper($1)")
+        .bind(kode)
+        .fetch_optional(pool)
+        .await
+        .ok()
+        .flatten()
+}
+
+/// Sudah ada surat (non-batal) dengan nomor ini?
+pub async fn nomor_terpakai(nomor: &str) -> bool {
+    let Some(pool) = POOL.get() else { return false };
+    sqlx::query_scalar::<_, i64>(
+        "SELECT count(*) FROM letters WHERE nomor = $1 AND status <> 'batal'",
+    )
+    .bind(nomor)
+    .fetch_one(pool)
+    .await
+    .unwrap_or(0)
+        > 0
+}

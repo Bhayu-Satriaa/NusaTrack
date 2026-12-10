@@ -1,6 +1,7 @@
 mod health;
 
 pub mod attachments;
+pub mod importer;
 pub mod reports;
 pub mod letters;
 pub mod master;
