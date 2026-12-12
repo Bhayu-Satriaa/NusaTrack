@@ -1,5 +1,6 @@
 mod health;
 
+pub mod api;
 pub mod archive;
 pub mod attachments;
 pub mod importer;

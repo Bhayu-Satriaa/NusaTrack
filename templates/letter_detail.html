@@ -18,8 +18,13 @@
     </div>
   </div>
   <div class="flex gap-2">
+    {% if let Some(inv) = invoice_id %}
+    <a href="/invoice/{{ inv }}/pdf" target="_blank" class="btn-primary">Cetak invoice</a>
+    <a href="/invoice/{{ inv }}/pratinjau" target="_blank" class="btn-quiet">Pratinjau invoice</a>
+    {% else %}
     <a href="/surat/{{ s.id }}/pdf" target="_blank" class="btn-primary">Cetak PDF</a>
     <a href="/surat/{{ s.id }}/pratinjau" target="_blank" class="btn-quiet">Pratinjau</a>
+    {% endif %}
   </div>
 </div>
 

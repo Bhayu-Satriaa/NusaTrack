@@ -1,7 +1,7 @@
 //! Render surat ke PDF lewat headless Chromium.
 //! HTML dulu, PDF kemudian — kop dan tata letak sama persis dengan yang tampil di browser.
 
-use crate::AppState;
+use crate::{uang, AppState};
 use anyhow::{bail, Context, Result};
 use askama::Template;
 use axum::{
@@ -322,5 +322,180 @@ mod tests {
         assert_eq!(bulan_panjang(1), "Januari");
         assert_eq!(bulan_panjang(10), "Oktober");
         assert_eq!(bulan_panjang(13), "");
+    }
+}
+
+// ---------------- Invoice ----------------
+
+#[derive(sqlx::FromRow)]
+struct ItemInvoice {
+    urutan: i16,
+    deskripsi: String,
+    qty: i64,
+    satuan: String,
+    harga: String,
+    jumlah: String,
+}
+
+#[derive(Template)]
+#[template(path = "invoice_pdf.html")]
+pub struct InvoicePdf<'a> {
+    pub kop_src: &'a str,
+    pub nomor: &'a str,
+    pub tanggal: &'a str,
+    pub tanggal_panjang: &'a str,
+    pub ref_mitra: &'a str,
+    pub tempo: i16,
+    pub klien: &'a str,
+    pub alamat: &'a str,
+    pub npwp: &'a str,
+    pub items: Vec<ItemInvoice>,
+    pub dpp: String,
+    pub ppn: String,
+    pub ppn_rate: i16,
+    pub total: String,
+    pub terbilang: &'a str,
+    pub rekening: &'a str,
+    pub kota: &'a str,
+    pub penandatangan: &'a str,
+    pub jabatan: &'a str,
+    pub nama_pt: &'a str,
+    pub alamat_pt: &'a str,
+    pub telepon: &'a str,
+    pub website: &'a str,
+}
+
+fn kop_src(st: &AppState) -> String {
+    // dua jalur sama seperti surat: Chromium Linux baca file, Chrome Windows baca http
+    let chrome = std::env::var("CHROME_BIN").unwrap_or_else(|_| "chromium".into());
+    if chrome.to_lowercase().ends_with(".exe") {
+        return format!("{}/static/kop/kop-invoice.png", st.asset_base);
+    }
+    let p = std::fs::canonicalize("static/kop/kop-invoice.png")
+        .unwrap_or_else(|_| PathBuf::from("static/kop/kop-invoice.png"));
+    url_file(&p)
+}
+
+/// HTML invoice. Dipakai untuk PDF dan untuk pratinjau.
+pub async fn html_invoice(st: &AppState, id: i64) -> Result<String> {
+    #[derive(sqlx::FromRow)]
+    struct I {
+        nomor: String,
+        tanggal: chrono::NaiveDate,
+        nama_klien: String,
+        alamat_klien: String,
+        npwp_klien: String,
+        ref_mitra: String,
+        dpp: i64,
+        ppn_rate: i16,
+        ppn: i64,
+        total: i64,
+        terbilang: String,
+        tempo_hari: i16,
+        rekening: String,
+    }
+
+    let inv: I = sqlx::query_as(
+        "SELECT l.nomor, l.tanggal_surat AS tanggal, i.nama_klien,
+                COALESCE(i.alamat_klien,'') AS alamat_klien,
+                COALESCE(i.npwp_klien,'') AS npwp_klien,
+                COALESCE(i.ref_mitra,'') AS ref_mitra,
+                i.dpp, i.ppn_rate, i.ppn, i.total, i.terbilang, i.tempo_hari,
+                COALESCE(i.rekening,'') AS rekening
+         FROM invoices i JOIN letters l ON l.id = i.letter_id
+         WHERE i.id = $1",
+    )
+    .bind(id)
+    .fetch_optional(&st.pool)
+    .await?
+    .context("invoice tidak ditemukan")?;
+
+    let items: Vec<ItemInvoice> = sqlx::query_as::<_, (i16, String, i64, String, i64, i64)>(
+        "SELECT urutan, deskripsi, qty, COALESCE(satuan,''), harga_satuan, jumlah
+         FROM invoice_items WHERE invoice_id = $1 ORDER BY urutan",
+    )
+    .bind(id)
+    .fetch_all(&st.pool)
+    .await?
+    .into_iter()
+    .map(|(urutan, deskripsi, qty, satuan, harga_satuan, jumlah)| ItemInvoice {
+        urutan,
+        deskripsi,
+        qty,
+        satuan,
+        harga: uang::rupiah(harga_satuan),
+        jumlah: uang::rupiah(jumlah),
+    })
+    .collect();
+
+    let nama_pt = setting(st, "nama_pt", "PT Mahakam Indonusa").await;
+    let alamat_pt = setting(st, "alamat", "").await;
+    let telepon = setting(st, "telepon", "").await;
+    let website = setting(st, "website", "").await;
+    let kota = setting(st, "kota", "Samarinda").await;
+    let penandatangan = setting(st, "penandatangan", "").await;
+    let jabatan = setting(st, "jabatan_ttd", "Direktur").await;
+
+    let hari = inv.tanggal.format("%d").to_string();
+    let bulan = bulan_panjang(inv.tanggal.format("%m").to_string().parse().unwrap_or(1));
+    let tahun = inv.tanggal.format("%Y").to_string();
+    let tanggal_panjang = format!("{hari} {bulan} {tahun}");
+    let tanggal_ringkas = format!("{hari}-{bulan}-{tahun}");
+
+    let kop = kop_src(st);
+    Ok(InvoicePdf {
+        kop_src: &kop,
+        nomor: &inv.nomor,
+        tanggal: &tanggal_ringkas,
+        tanggal_panjang: &tanggal_panjang,
+        ref_mitra: &inv.ref_mitra,
+        tempo: inv.tempo_hari,
+        klien: &inv.nama_klien,
+        alamat: &inv.alamat_klien,
+        npwp: &inv.npwp_klien,
+        items,
+        dpp: uang::rupiah(inv.dpp),
+        ppn: uang::rupiah(inv.ppn),
+        ppn_rate: inv.ppn_rate,
+        total: uang::rupiah(inv.total),
+        terbilang: &inv.terbilang,
+        rekening: &inv.rekening,
+        kota: &kota,
+        penandatangan: &penandatangan,
+        jabatan: &jabatan,
+        nama_pt: &nama_pt,
+        alamat_pt: &alamat_pt,
+        telepon: &telepon,
+        website: &website,
+    }
+    .render()
+    .context("render template invoice")?)
+}
+
+pub async fn invoice_pdf(st: &AppState, id: i64) -> Result<Vec<u8>> {
+    let html = html_invoice(st, id).await?;
+    render_html_ke_pdf(&html).await
+}
+
+/// Pratinjau HTML invoice di browser.
+pub async fn invoice_pratinjau(State(st): State<AppState>, Path(id): Path<i64>) -> Response {
+    match html_invoice(&st, id).await {
+        Ok(h) => ([(header::CONTENT_TYPE, "text/html; charset=utf-8")], h).into_response(),
+        Err(e) => (StatusCode::NOT_FOUND, format!("{e}")).into_response(),
+    }
+}
+
+/// PDF invoice dari web (sudah di belakang login).
+pub async fn invoice_pdf_web(State(st): State<AppState>, Path(id): Path<i64>) -> Response {
+    match invoice_pdf(&st, id).await {
+        Ok(bytes) => (
+            [
+                (header::CONTENT_TYPE, "application/pdf"),
+                (header::CONTENT_DISPOSITION, "inline; filename=\"invoice.pdf\""),
+            ],
+            Body::from(bytes),
+        )
+            .into_response(),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, format!("Gagal membuat PDF: {e}")).into_response(),
     }
 }

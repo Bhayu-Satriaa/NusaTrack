@@ -7,7 +7,7 @@ use axum::{
 };
 use nusatrack::{
     auth, config, db,
-    routes::{self, archive, importer, letters, master, reports},
+    routes::{self, api, archive, importer, letters, master, reports},
     AppState,
 };
 use std::net::SocketAddr;
@@ -43,6 +43,15 @@ async fn main() -> anyhow::Result<()> {
                 std::io::BufRead::read_line(&mut std::io::stdin().lock(), &mut pw)?;
                 db::set_password(&pool, &email, pw.trim()).await?;
                 println!("password {email} diperbarui");
+                return Ok(());
+            }
+            "api-token" => {
+                let nama = std::env::args()
+                    .nth(2)
+                    .ok_or_else(|| anyhow::anyhow!("pakai: nusatrack api-token <nama>"))?;
+                let token = api::buat_token(&pool, &nama).await?;
+                println!("token untuk '{nama}' (simpan sekarang, tidak ditampilkan lagi):");
+                println!("{token}");
                 return Ok(());
             }
             "hash" => {
@@ -122,6 +131,9 @@ async fn main() -> anyhow::Result<()> {
             "/pengaturan",
             get(master::settings).post(master::settings_save),
         )
+        // halaman invoice (butuh login): PDF & pratinjau
+        .route("/invoice/{id}/pdf", get(nusatrack::pdf::invoice_pdf_web))
+        .route("/invoice/{id}/pratinjau", get(nusatrack::pdf::invoice_pratinjau))
         .route_layer(middleware::from_fn(auth::require_login));
 
     let app = Router::new()
@@ -130,6 +142,16 @@ async fn main() -> anyhow::Result<()> {
             get(auth::handlers::login_form).post(auth::handlers::login_submit),
         )
         .merge(routes::router())
+        // API bot: auth lewat Bearer token, bukan session
+        .merge(
+            Router::new()
+                .route("/api/v1/invoices", post(api::buat_invoice))
+                .route("/api/v1/invoices/{id}/pdf", get(api::pdf_invoice))
+                .route_layer(middleware::from_fn_with_state(
+                    state.clone(),
+                    api::wajib_token,
+                )),
+        )
         .merge(protected)
         .nest_service("/static", ServeDir::new("static"))
         .layer(session_layer)

@@ -78,6 +78,8 @@ pub struct LetterDetailPage<'a> {
     pub reuse_policy: &'a str,
     pub error: Option<String>,
     pub lampiran: Vec<LampiranView>,
+    /// ada kalau surat ini adalah invoice (terbit via API atau form)
+    pub invoice_id: Option<i64>,
 }
 
 pub struct LampiranView {
@@ -371,6 +373,14 @@ pub async fn detail(
         })
         .collect();
 
+    let invoice_id: Option<i64> =
+        sqlx::query_scalar("SELECT id FROM invoices WHERE letter_id = $1")
+            .bind(id)
+            .fetch_optional(&st.pool)
+            .await
+            .ok()
+            .flatten();
+
     match s {
         Some(s) => render(LetterDetailPage {
             nama: &nama,
@@ -378,6 +388,7 @@ pub async fn detail(
             s,
             reuse_policy: &policy,
             lampiran,
+            invoice_id,
             error: if dq.err == "nomor_hangus" {
                 Some(
                     "Surat ini sudah terkirim, jadi nomornya hangus dan tidak bisa dipakai ulang. \

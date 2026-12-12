@@ -6,6 +6,7 @@ pub mod numbering;
 pub mod pdf;
 pub mod routes;
 pub mod templates;
+pub mod uang;
 
 use sqlx::PgPool;
 

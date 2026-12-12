@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>{{ nomor }}</title>
+<style>
+  @page { size: A4; margin: 15mm 18mm 16mm 18mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Times New Roman", Times, serif; font-size: 11pt; color: #111; }
+  .kop { width: 100%; display: block; margin-bottom: 12pt; }
+
+  .baris-atas { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10pt; }
+  .judul { font-size: 20pt; font-weight: bold; letter-spacing: 1pt; color: #1f487c; margin: 0; }
+  .nomor { font-size: 11pt; margin: 2pt 0 0; }
+  .nomor b { font-weight: bold; }
+
+  table.info { border-collapse: collapse; font-size: 10pt; margin-bottom: 10pt; }
+  table.info td { vertical-align: top; padding: 1pt 6pt 1pt 0; }
+  table.info td.k { width: 52pt; }
+
+  .kepada {
+    background: #1f487c; color: #fff; padding: 5pt 8pt; font-size: 10pt;
+    font-weight: bold; letter-spacing: .5pt; margin-bottom: 0;
+  }
+  .klien { border: .8pt solid #1f487c; border-top: 0; padding: 7pt 8pt; font-size: 10pt; margin-bottom: 12pt; }
+  .klien .n { font-weight: bold; }
+
+  table.items { width: 100%; border-collapse: collapse; font-size: 10pt; margin-bottom: 0; }
+  table.items th {
+    background: #eef2f8; border: .6pt solid #b9c6dc; padding: 4pt 6pt; text-align: left;
+    font-size: 9pt; text-transform: uppercase; letter-spacing: .4pt; color: #1f487c;
+  }
+  table.items td { border: .6pt solid #cdd7e6; padding: 4pt 6pt; vertical-align: top; }
+  table.items td.angka { text-align: right; white-space: nowrap; }
+  table.items tr.total td { font-weight: bold; background: #f6f8fc; }
+
+  .total-box { margin-left: auto; width: 55%; margin-top: 0; }
+  .total-box table { width: 100%; border-collapse: collapse; font-size: 10pt; }
+  .total-box td { padding: 3pt 6pt; }
+  .total-box td.angka { text-align: right; white-space: nowrap; }
+  .total-box tr.besar td { border-top: .8pt solid #1f487c; font-weight: bold; font-size: 11pt; }
+  .terbilang { font-style: italic; font-size: 9.5pt; margin-top: 6pt; padding: 5pt 8pt; background: #f6f8fc; border-left: 2.5pt solid #1f487c; }
+
+  .bayar { margin-top: 12pt; font-size: 10pt; }
+  .bayar h3 { font-size: 10pt; margin: 0 0 3pt; text-transform: uppercase; letter-spacing: .4pt; color: #1f487c; }
+  .bayar ol { margin: 0; padding-left: 14pt; }
+
+  .ttd { margin-top: 20pt; width: 45%; margin-left: auto; text-align: center; font-size: 10pt; }
+  .ttd .ruang { height: 52pt; }
+  .ttd .nama { font-weight: bold; text-decoration: underline; }
+
+  .kaki { position: fixed; bottom: 0; left: 0; right: 0; border-top: .5pt solid #ccc; padding-top: 3pt;
+          font-size: 7.5pt; color: #666; text-align: center; }
+</style>
+</head>
+<body>
+  <img class="kop" src="{{ kop_src }}" alt="kop">
+
+  <div class="baris-atas">
+    <h1 class="judul">INVOICE</h1>
+    <p class="nomor">No. Invoice <b>{{ nomor }}</b><br>TGL : {{ tanggal }}</p>
+  </div>
+
+  <table class="info">
+    {% if !ref_mitra.is_empty() %}<tr><td class="k">No SPK</td><td>: {{ ref_mitra }}</td></tr>{% endif %}
+    <tr><td class="k">Jatuh tempo</td><td>: {{ tempo }} hari sejak tanggal invoice</td></tr>
+  </table>
+
+  <div class="kepada">KEPADA</div>
+  <div class="klien">
+    <div class="n">{{ klien }}</div>
+    {% if !alamat.is_empty() %}<div>{{ alamat }}</div>{% endif %}
+    {% if !npwp.is_empty() %}<div>NPWP : {{ npwp }}</div>{% endif %}
+  </div>
+
+  <table class="items">
+    <thead>
+      <tr>
+        <th style="width:26pt">No</th>
+        <th>Uraian</th>
+        <th style="width:44pt;text-align:right">Qty</th>
+        <th style="width:60pt">Satuan</th>
+        <th style="width:92pt;text-align:right">Harga</th>
+        <th style="width:98pt;text-align:right">Jumlah</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for it in items %}
+      <tr>
+        <td>{{ it.urutan }}</td>
+        <td>{{ it.deskripsi }}</td>
+        <td class="angka">{{ it.qty }}</td>
+        <td>{{ it.satuan }}</td>
+        <td class="angka">{{ it.harga }}</td>
+        <td class="angka">{{ it.jumlah }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="total-box">
+    <table>
+      <tr><td>DPP</td><td class="angka">{{ dpp }}</td></tr>
+      <tr><td>PPN {{ ppn_rate }}%</td><td class="angka">{{ ppn }}</td></tr>
+      <tr class="besar"><td>TOTAL</td><td class="angka">{{ total }}</td></tr>
+    </table>
+  </div>
+
+  <div class="terbilang">Terbilang: {{ terbilang }}</div>
+
+  <div class="bayar">
+    <h3>Cara Pembayaran</h3>
+    <ol>
+      <li>Pembayaran paling lambat {{ tempo }} hari sejak tanggal invoice ini diterbitkan.</li>
+      {% if !rekening.is_empty() %}<li>Transfer ke {{ rekening }}.</li>{% endif %}
+      <li>Bukti transfer mohon dikirim ke bagian keuangan PT Mahakam Indonusa.</li>
+    </ol>
+  </div>
+
+  <div class="ttd">
+    <div>{{ kota }}, {{ tanggal_panjang }}</div>
+    <div class="ruang"></div>
+    <div class="nama">{{ penandatangan }}</div>
+    <div>{{ jabatan }}</div>
+  </div>
+
+  <div class="kaki">{{ nama_pt }} · {{ alamat_pt }} · {{ telepon }} · {{ website }}</div>
+</body>
+</html>
