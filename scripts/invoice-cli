@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+"""invoice-cli — pembungkus tipis API NusaTrack untuk bot (Hermes/Discord).
+
+Prinsip: skrip ini TIDAK menghitung apa pun. Semua angka datang dari server,
+supaya tidak ada dua sumber kebenaran untuk uang.
+
+Env:
+  NUSATRACK_URL    default http://127.0.0.1:8080
+  NUSATRACK_TOKEN  token dari `nusatrack api-token <nama>` (wajib)
+
+Contoh:
+  invoice-cli preview --json draft.json
+  invoice-cli create  --json draft.json --key pesan-123
+  invoice-cli pdf 7 --out /tmp/invoice-7.pdf
+  echo '{"klien":{"nama":"PT X"},"items":[{"deskripsi":"Jasa","qty":1,"harga":1000000}]}' | invoice-cli preview
+"""
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+import urllib.error
+import urllib.request
+import uuid
+
+
+def cfg():
+    url = os.environ.get("NUSATRACK_URL", "http://127.0.0.1:8080").rstrip("/")
+    tok = os.environ.get("NUSATRACK_TOKEN", "").strip()
+    if not tok:
+        sys.exit("NUSATRACK_TOKEN belum di-set (lihat .env)")
+    return url, tok
+
+
+def baca_json(path, inline):
+    if inline:
+        return json.loads(inline)
+    if path and path != "-":
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f)
+    data = sys.stdin.read().strip()
+    if not data:
+        sys.exit("tidak ada JSON: pakai --json <file>, --inline '<json>', atau stdin")
+    return json.loads(data)
+
+
+def panggil(method, path, body=None, key=None, raw=False):
+    url, tok = cfg()
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(url + path, data=data, method=method)
+    req.add_header("Authorization", f"Bearer {tok}")
+    if data:
+        req.add_header("Content-Type", "application/json")
+    if key:
+        req.add_header("Idempotency-Key", key)
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            isi = r.read()
+            return isi if raw else json.loads(isi)
+    except urllib.error.HTTPError as e:
+        pesan = e.read().decode(errors="replace")
+        try:
+            pesan = json.loads(pesan).get("error", pesan)
+        except Exception:
+            pass
+        sys.exit(f"API {e.code}: {pesan}")
+
+
+def ringkas(d):
+    b = []
+    b.append(f"Klien    : {d['klien']}")
+    b.append(f"Tanggal  : {d['tanggal']}   (tempo {d['tempo_hari']} hari)")
+    b.append("")
+    for it in d["items"]:
+        sat = f" {it['satuan']}" if it["satuan"] else ""
+        kiri = f"{it['qty']}{sat} x {it['harga_teks']}"
+        b.append(f"  {kiri:<26}= {it['jumlah_teks']:>14}   {it['deskripsi']}")
+    b.append("")
+    b.append(f"DPP      : {d['dpp_teks']}")
+    b.append(f"PPN {d['ppn_rate']}%  : {d['ppn_teks']}")
+    b.append(f"TOTAL    : {d['total_teks']}")
+    b.append(f"Terbilang: {d['terbilang']}")
+    return "\n".join(b)
+
+
+def main():
+    ap = argparse.ArgumentParser(prog="invoice-cli")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    for nama, ket in [("preview", "hitung tanpa menyimpan"), ("create", "terbitkan invoice")]:
+        p = sub.add_parser(nama, help=ket)
+        p.add_argument("--json", help="file JSON (atau '-' untuk stdin)")
+        p.add_argument("--inline", help="JSON langsung")
+        p.add_argument("--key", help="idempotency key (create). default: acak")
+
+    p = sub.add_parser("pdf", help="unduh PDF invoice")
+    p.add_argument("id", type=int)
+    p.add_argument("--out", default="-", help="tulis ke file (default stdout)")
+
+    p = sub.add_parser("show", help="rincian invoice yang sudah terbit")
+    p.add_argument("id", type=int)
+
+    a = ap.parse_args()
+
+    if a.cmd == "preview":
+        d = panggil("POST", "/api/v1/invoices/preview", baca_json(a.json, a.inline))
+        print(ringkas(d))
+        return
+
+    if a.cmd == "create":
+        body = baca_json(a.json, a.inline)
+        key = a.key or str(uuid.uuid4())
+        d = panggil("POST", "/api/v1/invoices", body, key=key)
+        print(json.dumps(d, indent=2, ensure_ascii=False))
+        return
+
+    if a.cmd == "pdf":
+        isi = panggil("GET", f"/api/v1/invoices/{a.id}/pdf", raw=True)
+        if a.out == "-":
+            sys.stdout.buffer.write(isi)
+        else:
+            with open(a.out, "wb") as f:
+                f.write(isi)
+            print(a.out)
+        return
+
+    if a.cmd == "show":
+        # tidak ada endpoint detail; pakai pratinjau PDF? cukup info
+        sys.exit("belum ada endpoint detail; pakai `pdf <id>`")
+
+
+if __name__ == "__main__":
+    main()

@@ -146,6 +146,7 @@ async fn main() -> anyhow::Result<()> {
         .merge(
             Router::new()
                 .route("/api/v1/invoices", post(api::buat_invoice))
+                .route("/api/v1/invoices/preview", post(api::preview_invoice))
                 .route("/api/v1/invoices/{id}/pdf", get(api::pdf_invoice))
                 .route_layer(middleware::from_fn_with_state(
                     state.clone(),

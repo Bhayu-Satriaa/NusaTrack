@@ -397,3 +397,67 @@ mod tests {
         assert_eq!(hitung_ppn(1000, 12), 120);
     }
 }
+
+/// Hitung tanpa menyimpan. Dipakai bot untuk menampilkan ringkasan sebelum
+/// user menekan "kirim" — angka tetap dari server, bukan dari model.
+pub async fn preview_invoice(
+    State(st): State<AppState>,
+    Json(body): Json<BuatInvoice>,
+) -> Response {
+    if body.klien.nama.trim().is_empty() {
+        return gagal(StatusCode::BAD_REQUEST, "nama klien wajib");
+    }
+    if body.items.is_empty() {
+        return gagal(StatusCode::BAD_REQUEST, "minimal satu item");
+    }
+    if let Some(it) = body.items.iter().find(|i| i.qty <= 0 || i.harga < 0 || i.deskripsi.trim().is_empty()) {
+        return gagal(StatusCode::BAD_REQUEST, &format!("item tidak valid: {}", it.deskripsi));
+    }
+
+    let dpp: i64 = body.items.iter().map(|i| i.qty * i.harga).sum();
+    if dpp <= 0 {
+        return gagal(StatusCode::BAD_REQUEST, "total item harus lebih dari 0");
+    }
+    let rate = match body.ppn_rate {
+        Some(r) => r,
+        None => setting(&st.pool, "ppn_rate", "11").await.parse().unwrap_or(11),
+    };
+    let ppn = hitung_ppn(dpp, rate);
+    let total = dpp + ppn;
+    let tempo = match body.tempo_hari.filter(|t| *t > 0) {
+        Some(t) => t,
+        None => setting(&st.pool, "tempo_hari", "3").await.parse().unwrap_or(3),
+    };
+
+    let rincian: Vec<serde_json::Value> = body
+        .items
+        .iter()
+        .map(|i| {
+            serde_json::json!({
+                "deskripsi": i.deskripsi.trim(),
+                "qty": i.qty,
+                "satuan": i.satuan.clone().unwrap_or_default(),
+                "harga": i.harga,
+                "harga_teks": uang::rupiah(i.harga),
+                "jumlah": i.qty * i.harga,
+                "jumlah_teks": uang::rupiah(i.qty * i.harga),
+            })
+        })
+        .collect();
+
+    Json(serde_json::json!({
+        "klien": body.klien.nama.trim(),
+        "tanggal": body.tanggal.clone().unwrap_or_else(|| chrono::Local::now().date_naive().to_string()),
+        "tempo_hari": tempo,
+        "ppn_rate": rate,
+        "items": rincian,
+        "dpp": dpp,
+        "dpp_teks": uang::rupiah(dpp),
+        "ppn": ppn,
+        "ppn_teks": uang::rupiah(ppn),
+        "total": total,
+        "total_teks": uang::rupiah(total),
+        "terbilang": uang::terbilang_rupiah(total),
+    }))
+    .into_response()
+}
